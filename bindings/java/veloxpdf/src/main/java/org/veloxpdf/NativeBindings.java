@@ -1,5 +1,7 @@
 package org.veloxpdf;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
@@ -9,7 +11,14 @@ import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 import java.nio.ByteBuffer;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 
@@ -76,9 +85,15 @@ final class NativeBindings {
         String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
         boolean x64 = arch.equals("amd64") || arch.equals("x86_64");
         boolean arm64 = arch.equals("aarch64") || arch.equals("arm64");
-        boolean supported = (os.startsWith("windows") && x64)
-            || ((os.startsWith("linux") || os.startsWith("mac")) && (x64 || arm64));
-        if (!supported) {
+        String cpu = x64 ? "x86_64" : "aarch64";
+        String target;
+        if (os.startsWith("windows") && x64) {
+            target = "x86_64-pc-windows-msvc";
+        } else if (os.startsWith("linux") && (x64 || arm64)) {
+            target = cpu + "-unknown-linux-gnu";
+        } else if (os.startsWith("mac") && (x64 || arm64)) {
+            target = cpu + "-apple-darwin";
+        } else {
             throw new VeloxPdfException("Unsupported veloxpdf platform " + os + " / " + arch, null);
         }
 
@@ -88,15 +103,11 @@ final class NativeBindings {
         }
         try {
             Linker linker = Linker.nativeLinker();
-            SymbolLookup symbols;
-            if (configuredPath == null || configuredPath.isBlank()) {
-                System.loadLibrary(LIBRARY_NAME);
-                symbols = SymbolLookup.loaderLookup();
-            } else {
+            if (configuredPath != null && !configuredPath.isBlank()) {
                 Path path = Path.of(configuredPath).toAbsolutePath();
-                symbols = SymbolLookup.libraryLookup(path, Arena.global());
+                return new NativeBindings(SymbolLookup.libraryLookup(path, Arena.global()), linker);
             }
-            return new NativeBindings(symbols, linker);
+            return new NativeBindings(loadDefaultLibrary(target), linker);
         } catch (VeloxPdfException error) {
             throw error;
         } catch (Error error) {
@@ -109,10 +120,57 @@ final class NativeBindings {
         }
     }
 
+    private static SymbolLookup loadDefaultLibrary(String target) throws IOException, NoSuchAlgorithmException {
+        String library = System.mapLibraryName(LIBRARY_NAME);
+        String resource = "/META-INF/veloxpdf/native/" + target + "/" + library;
+        try (InputStream bundled = NativeBindings.class.getResourceAsStream(resource)) {
+            if (bundled == null) {
+                System.loadLibrary(LIBRARY_NAME);
+                return SymbolLookup.loaderLookup();
+            }
+            if (target.equals("x86_64-pc-windows-msvc")) {
+                return SymbolLookup.libraryLookup(cacheWindowsLibrary(bundled, library), Arena.global());
+            }
+            Path directory = Files.createTempDirectory("veloxpdf-");
+            directory.toFile().deleteOnExit();
+            Path extracted = directory.resolve(library);
+            extracted.toFile().deleteOnExit();
+            Files.copy(bundled, extracted);
+            return SymbolLookup.libraryLookup(extracted, Arena.global());
+        }
+    }
+
+    private static Path cacheWindowsLibrary(InputStream bundled, String library)
+        throws IOException, NoSuchAlgorithmException {
+        // Windows keeps mapped DLLs locked. Reuse an identical copy across JVM launches.
+        String localAppData = System.getenv("LOCALAPPDATA");
+        Path userDirectory = localAppData == null || localAppData.isBlank()
+            ? Path.of(System.getProperty("user.home"), ".veloxpdf")
+            : Path.of(localAppData, "VeloxPDF");
+        Path cache = Files.createDirectories(userDirectory.resolve("native"));
+        Path staging = Files.createTempFile(cache, "veloxpdf-", ".tmp");
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            Files.copy(new DigestInputStream(bundled, digest), staging, StandardCopyOption.REPLACE_EXISTING);
+            String hash = HexFormat.of().formatHex(digest.digest());
+            Path cached = cache.resolve(hash + "-" + library);
+            try {
+                return Files.move(staging, cached);
+            } catch (FileAlreadyExistsException existing) {
+                if (Files.mismatch(staging, cached) != -1) {
+                    throw new IOException("Cached VeloxPDF native library does not match the JAR: " + cached);
+                }
+                return cached;
+            }
+        } finally {
+            Files.deleteIfExists(staging);
+        }
+    }
+
     private static VeloxPdfException loadingFailure(String path, Throwable cause) {
         String library = path == null || path.isBlank() ? System.mapLibraryName(LIBRARY_NAME) : path;
-        return new VeloxPdfException("Unable to load " + library + ". Configure veloxpdf.library and "
-            + "enable JVM native access for the veloxpdf module", cause);
+        return new VeloxPdfException("Unable to load " + library + ". Enable JVM native access. "
+            + "To select a native library explicitly, set veloxpdf.library or VELOXPDF_LIBRARY", cause);
     }
 
     private static MethodHandle bind(SymbolLookup symbols, Linker linker, String name,

@@ -6,7 +6,7 @@
     <parent>
         <groupId>io.github.saadzimat430</groupId>
         <artifactId>veloxpdf-java-parent</artifactId>
-        <version>0.1.0</version>
+        <version>0.1.1</version>
     </parent>
     <artifactId>veloxpdf-spring-example</artifactId>
     <name>veloxpdf Spring Boot financial report example</name>

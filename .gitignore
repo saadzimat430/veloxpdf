@@ -3,6 +3,7 @@
 /.cargo-local/
 /tmp/
 **/target/
+/bindings/java/veloxpdf/native-resources/
 /fuzz/artifacts/
 /fuzz/corpus/
 /fuzz/coverage/

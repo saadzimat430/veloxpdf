@@ -78,8 +78,9 @@ byte[] pdf = VeloxPdf.builder()
     .generate();
 ```
 
-Build the Maven reactor with JDK 25. Supply the absolute shared library
-path and enable native access in applications using the Java library.
+Use JDK 25 and enable native access in applications using the Java library.
+Release JARs on the 0.1.1 release line bundle and load the library for the
+current JVM automatically. To test a local native build, supply its path.
 
 ```sh
 mvn -f bindings/java/pom.xml -Pnative-tests verify -Dveloxpdf.library=/absolute/path/libveloxpdf_native.so

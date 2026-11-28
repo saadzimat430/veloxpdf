@@ -6,10 +6,13 @@
     <parent>
         <groupId>io.github.saadzimat430</groupId>
         <artifactId>veloxpdf-java-parent</artifactId>
-        <version>0.1.0</version>
+        <version>0.1.1</version>
     </parent>
     <artifactId>veloxpdf</artifactId>
     <name>veloxpdf Java FFM API</name>
+    <properties>
+        <veloxpdf.native.resources>${project.basedir}/native-resources</veloxpdf.native.resources>
+    </properties>
     <dependencies>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -22,6 +25,9 @@
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>${veloxpdf.native.resources}</directory>
             </resource>
             <resource>
                 <directory>${project.basedir}/../../..</directory>
@@ -52,8 +58,39 @@
                 <plugins>
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-enforcer-plugin</artifactId>
+                        <version>3.6.3</version>
+                        <executions>
+                            <execution>
+                                <id>require-bundled-native-libraries</id>
+                                <goals>
+                                    <goal>enforce</goal>
+                                </goals>
+                                <configuration>
+                                    <rules>
+                                        <requireFilesExist>
+                                            <files>
+                                                <file>${veloxpdf.native.resources}/META-INF/veloxpdf/native/x86_64-pc-windows-msvc/veloxpdf_native.dll</file>
+                                                <file>${veloxpdf.native.resources}/META-INF/veloxpdf/native/x86_64-unknown-linux-gnu/libveloxpdf_native.so</file>
+                                                <file>${veloxpdf.native.resources}/META-INF/veloxpdf/native/aarch64-unknown-linux-gnu/libveloxpdf_native.so</file>
+                                                <file>${veloxpdf.native.resources}/META-INF/veloxpdf/native/x86_64-apple-darwin/libveloxpdf_native.dylib</file>
+                                                <file>${veloxpdf.native.resources}/META-INF/veloxpdf/native/aarch64-apple-darwin/libveloxpdf_native.dylib</file>
+                                            </files>
+                                        </requireFilesExist>
+                                    </rules>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-source-plugin</artifactId>
                         <version>3.4.0</version>
+                        <configuration>
+                            <excludes>
+                                <exclude>META-INF/veloxpdf/native/**</exclude>
+                            </excludes>
+                        </configuration>
                         <executions>
                             <execution>
                                 <goals>

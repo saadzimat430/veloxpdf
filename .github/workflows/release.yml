@@ -17,6 +17,8 @@ on:
       - 'patches/**/*.rs'
       - 'patches/**/Cargo.toml'
       - 'patches/**/assets/**'
+      - 'bindings/java/**'
+      - '.github/workflows/release.yml'
 
 permissions:
   contents: read
@@ -65,6 +67,9 @@ jobs:
       - name: Build and test on the target platform
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:RUNNER_OS -eq 'Windows') {
+            $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = '-C target-feature=+crt-static'
+          }
           rustup target add "$env:TARGET"
           cargo build --workspace --release --locked --target "$env:TARGET"
           cargo test --workspace --locked --target "$env:TARGET"
@@ -89,11 +94,29 @@ jobs:
           $vsPath = & $vswhere -latest -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           Import-Module "$vsPath/Common7/Tools/Microsoft.VisualStudio.DevShell.dll"
           Enter-VsDevShell -VsInstallPath $vsPath -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          $imports = dumpbin.exe /dependents "$build/$env:LIBRARY"
+          if ($imports -match '(?i)\b(vcruntime|msvcp)[^\s]*\.dll\b') {
+            throw 'The native DLL must run without a separate Visual C++ Redistributable.'
+          }
           $compile = @('/nologo', '/W4', '/WX', '/D_CRT_SECURE_NO_WARNINGS', '/Icrates/veloxpdf-ffi/include',
             'crates/veloxpdf-ffi/tests/abi_smoke.c', "/Fo$build/veloxpdf-c-smoke.obj",
             "/Fe$build/veloxpdf-c-smoke.exe", '/link', "$build/$env:IMPORT_LIBRARY")
           cl.exe @compile
           & "$build/veloxpdf-c-smoke.exe" "$build/c-smoke.pdf"
+        shell: pwsh
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: 'bindings/java/**/pom.xml'
+      - name: Verify Java loading of the bundled native library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $destination = New-Item -ItemType Directory -Force "bindings/java/veloxpdf/native-resources/META-INF/veloxpdf/native/$env:TARGET"
+          Copy-Item "target/$env:TARGET/release/$env:LIBRARY" -Destination $destination
+          mvn -B -f bindings/java/pom.xml -pl veloxpdf -am -Pnative-tests verify
         shell: pwsh
       - name: Package executables and dependency notices
         run: |
@@ -170,14 +193,28 @@ jobs:
           server-password-env-var: CENTRAL_TOKEN
       - uses: actions/download-artifact@v8
         with:
-          name: veloxpdf-x86_64-unknown-linux-gnu
+          pattern: 'veloxpdf-{x86_64,aarch64}-*'
           path: dist
-      - name: Extract the native library built by this run
+          merge-multiple: true
+      - name: Stage the native libraries and their notices for the Java JAR
         working-directory: dist
         run: |
-          sha256sum -c veloxpdf-x86_64-unknown-linux-gnu.tar.gz.sha256
-          tar -xzf veloxpdf-x86_64-unknown-linux-gnu.tar.gz
-      - name: Set the Maven version for this Rust update
+          while read -r target library; do
+            package="veloxpdf-$target"
+            sha256sum -c "$package.tar.gz.sha256"
+            tar -xzf "$package.tar.gz"
+            resources="../bindings/java/veloxpdf/native-resources/META-INF/veloxpdf/native/$target"
+            mkdir -p "$resources"
+            cp "$package/$library" "$package/OFL-NotoSans.txt" "$resources/"
+            cp -r "$package/third-party" "$resources/"
+          done <<'TARGETS'
+          x86_64-unknown-linux-gnu libveloxpdf_native.so
+          aarch64-unknown-linux-gnu libveloxpdf_native.so
+          x86_64-pc-windows-msvc veloxpdf_native.dll
+          x86_64-apple-darwin libveloxpdf_native.dylib
+          aarch64-apple-darwin libveloxpdf_native.dylib
+          TARGETS
+      - name: Set the Maven version for this build
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         id: version
         run: |
@@ -188,7 +225,6 @@ jobs:
           printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
       - name: Build and verify Java artifacts
         env:
-          VELOXPDF_LIBRARY: ${{ github.workspace }}/dist/veloxpdf-x86_64-unknown-linux-gnu/libveloxpdf_native.so
           VELOXPDF_TEST_FONT: ${{ github.workspace }}/crates/veloxpdf/assets/NotoSans.ttf
         run: |
           mvn -B -f bindings/java/pom.xml -Pnative-tests verify
@@ -235,5 +271,5 @@ jobs:
               ;;
             *) echo "::error::Unexpected HTTP status from Maven Central: $status"; exit 1 ;;
           esac
-          printf 'Published `io.github.saadzimat430:veloxpdf:%s`. Download the matching native package from this run.\n' \
+          printf 'Published `io.github.saadzimat430:veloxpdf:%s` with bundled native libraries.\n' \
             "$VERSION" >> "$GITHUB_STEP_SUMMARY"
