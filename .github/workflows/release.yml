@@ -1,0 +1,160 @@
+name: Release artifacts
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v[0-9]*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  native:
+    name: Native release for ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            cli: rustpdf
+            library: librustpdf_native.so
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            cli: rustpdf
+            library: librustpdf_native.so
+          - os: windows-2025
+            target: x86_64-pc-windows-msvc
+            cli: rustpdf.exe
+            library: rustpdf_native.dll
+            import_library: rustpdf_native.dll.lib
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            cli: rustpdf
+            library: librustpdf_native.dylib
+          - os: macos-15
+            target: aarch64-apple-darwin
+            cli: rustpdf
+            library: librustpdf_native.dylib
+    runs-on: ${{ matrix.os }}
+    env:
+      TARGET: ${{ matrix.target }}
+      CLI: ${{ matrix.cli }}
+      LIBRARY: ${{ matrix.library }}
+      IMPORT_LIBRARY: ${{ matrix.import_library }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and test on the target platform
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustup target add "$env:TARGET"
+          cargo build --workspace --release --locked --target "$env:TARGET"
+          cargo test --workspace --locked --target "$env:TARGET"
+        shell: pwsh
+      - name: Run the release CLI and C smoke client on Linux and macOS
+        if: runner.os != 'Windows'
+        run: |
+          build="target/$TARGET/release"
+          printf '%s' '<p>Release CLI</p>' | "$build/$CLI" - -o "$build/cli-smoke.pdf"
+          cc -std=c17 -Wall -Wextra -Werror \
+            -Icrates/rustpdf-ffi/include crates/rustpdf-ffi/tests/abi_smoke.c \
+            -L"$build" -Wl,-rpath,"$PWD/$build" -lrustpdf_native -o "$build/rustpdf-c-smoke"
+          "$build/rustpdf-c-smoke" "$build/c-smoke.pdf"
+        shell: bash
+      - name: Run the release CLI and C smoke client on Windows
+        if: runner.os == 'Windows'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $build = "target/$env:TARGET/release"
+          '<p>Release CLI</p>' | & "$build/$env:CLI" - -o "$build/cli-smoke.pdf"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          Import-Module "$vsPath/Common7/Tools/Microsoft.VisualStudio.DevShell.dll"
+          Enter-VsDevShell -VsInstallPath $vsPath -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          $compile = @('/nologo', '/W4', '/WX', '/D_CRT_SECURE_NO_WARNINGS', '/Icrates/rustpdf-ffi/include',
+            'crates/rustpdf-ffi/tests/abi_smoke.c', "/Fo$build/rustpdf-c-smoke.obj",
+            "/Fe$build/rustpdf-c-smoke.exe", '/link', "$build/$env:IMPORT_LIBRARY")
+          cl.exe @compile
+          & "$build/rustpdf-c-smoke.exe" "$build/c-smoke.pdf"
+        shell: pwsh
+      - name: Package executables and dependency notices
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $name = "rustpdf-$env:TARGET"
+          $package = New-Item -ItemType Directory "dist/$name"
+          $build = "target/$env:TARGET/release"
+          $files = @("$build/$env:CLI", "$build/$env:LIBRARY", 'LICENSE', 'README.md', 'Cargo.lock',
+            'crates/rustpdf-ffi/include/rustpdf.h', 'crates/rustpdf/assets/OFL-NotoSans.txt')
+          if ($env:IMPORT_LIBRARY) { $files += "$build/$env:IMPORT_LIBRARY" }
+          Copy-Item $files -Destination $package
+          Copy-Item 'crates/rustpdf-ffi/README.md' (Join-Path $package 'C-ABI.md')
+          $documentation = New-Item -ItemType Directory (Join-Path $package 'docs')
+          Copy-Item 'docs/dependencies.md', 'docs/releases.md' -Destination $documentation
+
+          $notices = New-Item -ItemType Directory (Join-Path $package 'third-party')
+          $metadata = cargo metadata --locked --format-version 1 --filter-platform "$env:TARGET" | ConvertFrom-Json
+          $inventory = foreach ($dependency in $metadata.packages) {
+            $isRegistry = $dependency.source -like 'registry+*'
+            if (-not $isRegistry -and $dependency.name -notin @('blitz-dom', 'blitz-html', 'blitz-paint')) { continue }
+            $root = Split-Path $dependency.manifest_path
+            $crate = "$($dependency.name)-$($dependency.version)"
+            $files = @(Get-ChildItem -LiteralPath $root -File | Where-Object {
+              $_.Name -match '^(license|licence|licensing|notice|copying|copyright)([._-]|$)'
+            })
+            if ($dependency.license_file) {
+              $files += Get-Item (Join-Path $root $dependency.license_file)
+            }
+            if ($files.Count) {
+              $destination = New-Item -ItemType Directory (Join-Path $notices $crate)
+              $files | Sort-Object -Property FullName -Unique |
+                Copy-Item -Destination $destination
+            }
+            $source = if ($isRegistry) { "https://static.crates.io/crates/$($dependency.name)/$crate.crate" }
+                      else { "patches/$($dependency.name) in the RustPDF source archive" }
+            "$crate | $($dependency.license) | $source"
+          }
+          $inventory | Sort-Object | Set-Content (Join-Path $notices 'sources.txt')
+
+          $archive = "$name.tar.gz"
+          tar -czf "dist/$archive" -C dist "$name"
+          $checksum = (Get-FileHash "dist/$archive" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$checksum  $archive" | Set-Content "dist/$archive.sha256"
+        shell: pwsh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rustpdf-${{ matrix.target }}
+          path: |
+            dist/rustpdf-${{ matrix.target }}.tar.gz
+            dist/rustpdf-${{ matrix.target }}.tar.gz.sha256
+          if-no-files-found: error
+      - uses: actions/setup-java@v6
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Build and verify Java artifacts
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        env:
+          RUSTPDF_LIBRARY: ${{ github.workspace }}/target/x86_64-unknown-linux-gnu/release/librustpdf_native.so
+          RUSTPDF_TEST_FONT: ${{ github.workspace }}/crates/rustpdf/assets/NotoSans.ttf
+        run: |
+          mvn -B -f bindings/java/pom.xml -Pnative-tests verify
+          mkdir -p dist/java
+          cp bindings/java/rustpdf/target/rustpdf-*.jar dist/java/
+          cp bindings/java/spring-example/target/rustpdf-spring-example-*.jar dist/java/
+          cp LICENSE bindings/java/README.md dist/java/
+          (cd dist/java && sha256sum ./*.jar > SHA256SUMS)
+        shell: bash
+      - uses: actions/upload-artifact@v7
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        with:
+          name: rustpdf-java-25
+          path: dist/java/
+          if-no-files-found: error

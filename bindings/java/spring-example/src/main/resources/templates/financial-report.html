@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <title>Quarterly financial report</title>
+  <style>
+    body { color: #17273b; font-size: 11pt; }
+    h1 { color: #172c4a; margin-bottom: 6pt; }
+    .period { color: #4c627e; margin-bottom: 20pt; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #d4dde8; padding: 7pt 9pt; }
+    thead { background-color: #e5eef9; }
+    tfoot { background-color: #eef3f8; font-weight: bold; }
+    tbody tr:nth-child(even) { background-color: #f5f8fb; }
+    .amount { text-align: right; }
+  </style>
+</head>
+<body th:style="|font-family: '${fontFamily}', sans-serif|">
+  <h1>Quarterly financial report</h1>
+  <p class="period"><span th:text="${customer}">Société Atlas</span> · Comparative statement</p>
+  <table>
+    <thead>
+      <tr><th rowspan="2" scope="col">Category</th><th colspan="2" scope="colgroup">Quarterly periods</th></tr>
+      <tr><th scope="col">Q2 2026</th><th scope="col">Q3 2026</th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="item : ${items}">
+        <td th:text="${item.description()}">Subscriptions</td>
+        <td class="amount" th:text="${item.previousPeriod()}">€84,000</td>
+        <td class="amount" th:text="${item.currentPeriod()}">€91,600</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr><th colspan="2" scope="row">Q3 total, all listed items</th><td class="amount">€161,000</td></tr>
+    </tfoot>
+  </table>
+</body>
+</html>

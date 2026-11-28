@@ -1,0 +1,9 @@
+/target/
+/.rustup-local/
+/.cargo-local/
+/tmp/
+**/target/
+/fuzz/artifacts/
+/fuzz/corpus/
+/fuzz/coverage/
+__pycache__/

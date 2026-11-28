@@ -1,0 +1,71 @@
+[package]
+name = "rustpdf-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+members = ["."]
+
+[dependencies]
+base64 = "0.22"
+libfuzzer-sys = "0.4"
+rustpdf = { path = "../crates/rustpdf" }
+rustpdf_native = { path = "../crates/rustpdf-ffi", package = "rustpdf-ffi" }
+
+[patch.crates-io]
+blitz-dom = { path = "../patches/blitz-dom" }
+blitz-html = { path = "../patches/blitz-html" }
+blitz-paint = { path = "../patches/blitz-paint" }
+
+[[bin]]
+name = "html"
+path = "fuzz_targets/html.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "css"
+path = "fuzz_targets/css.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "selectors"
+path = "fuzz_targets/selectors.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tables"
+path = "fuzz_targets/tables.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fonts"
+path = "fuzz_targets/fonts.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "images"
+path = "fuzz_targets/images.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ffi"
+path = "fuzz_targets/ffi.rs"
+test = false
+doc = false
+bench = false

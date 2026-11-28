@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Energy grid report</title>
+<link rel="stylesheet" href="assets/report.css">
+<style>@page { size:A4 portrait; margin:17mm; } .energy-grid { display:grid; grid-template-columns:minmax(0,2fr) 1fr 1fr; gap:13px; } .generation { grid-column:1; } .detail { grid-column:1 / span 2; }</style>
+</head>
+<body>
+<header class="heading"><span class="label">Harbor District · Energy office</span><h1>Distributed generation</h1><p>Operational summary · November 2026</p></header>
+<section class="energy-grid">
+<div class="box generation"><span class="label">Energy generated</span><span class="metric">81.4 MWh</span><p>Combined rooftop and ground-mount systems.</p></div>
+<div class="box"><span class="label">Capacity factor</span><span class="metric">16.8%</span><p class="small">Fleet median</p></div>
+<div class="box"><span class="label">Availability</span><span class="metric">99.1%</span><p class="small">Metered assets</p></div>
+<div class="box detail"><h3>Generation mix</h3>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="98" viewBox="0 0 360 98" aria-label="Stacked bar showing generation composition">
+ <rect x="0" y="15" width="212" height="31" rx="4" fill="#08716a"/>
+ <rect x="215" y="15" width="100" height="31" rx="4" fill="#1d6593"/>
+ <rect x="318" y="15" width="39" height="31" rx="4" fill="#d9a348"/>
+ <path d="M0 74 H357" stroke="#adbec7" stroke-width="1" />
+ <circle cx="7" cy="76" r="4" fill="#08716a"/><circle cx="177" cy="76" r="4" fill="#1d6593"/><circle cx="352" cy="76" r="4" fill="#d9a348"/>
+</svg>
+<p class="small">59% rooftop · 28% ground mount · 13% other</p></div>
+<div class="box"><h3>Measurement notes</h3><p>Readings are weekly medians. Export values use the utility operator’s meter record.</p></div>
+</section>
+</body>
+</html>

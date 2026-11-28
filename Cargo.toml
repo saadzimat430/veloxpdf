@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+exclude = ["patches/blitz-html", "patches/blitz-dom", "patches/blitz-paint"]
+members = ["crates/rustpdf", "crates/rustpdf-cli", "crates/rustpdf-ffi"]
+default-members = ["crates/rustpdf", "crates/rustpdf-cli", "crates/rustpdf-ffi"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+rustpdf = { path = "crates/rustpdf", version = "0.1.0" }
+
+[patch.crates-io]
+blitz-dom = { path = "patches/blitz-dom" }
+blitz-paint = { path = "patches/blitz-paint" }
+blitz-html = { path = "patches/blitz-html" }

@@ -1,0 +1,107 @@
+# rustpdf
+
+rustpdf renders HTML and CSS into paginated PDFs in native Rust. It targets
+backend documents such as invoices, contracts and reports. It processes
+print styles, preserves vector geometry and embeds selectable text.
+
+The headless layout pipeline combines html5ever, Stylo, Taffy and Parley
+with a paginated display list and Krilla. See the
+[architecture diagram and design notes](ARCHITECTURE.md).
+
+## Build and run
+
+From the repository root, install the toolchain pinned in
+`rust-toolchain.toml` and the native linker for your platform.
+
+```sh
+cargo build --workspace --release --locked
+cargo run --release -p rustpdf-cli -- examples/invoice.html --base-dir examples -o invoice.pdf
+cargo run --release -p rustpdf-cli -- --help
+python examples/render.py
+```
+
+See the [Windows workspace build guide](docs/windows-local-build.md) for the local toolchain settings.
+
+The release executable is `target/release/rustpdf` on Unix and
+`target/release/rustpdf.exe` on Windows. Pass `-` as the input or output for
+stdin or stdout. For example:
+
+```sh
+printf '<h1>Hello, PDF</h1>' | rustpdf - -o hello.pdf --page-size A4 --margin 20mm
+```
+
+Use `--base-dir` to grant HTML and CSS access to relative assets under a
+specific directory. `--font` and `--stylesheet` add trusted local files.
+`--strict` treats resource and paint diagnostics as failures. `--verbose`
+prints those diagnostics to stderr.
+
+## Rust API
+
+Add the `crates/rustpdf` workspace crate as a path dependency. The build
+uses downstream Blitz patches through the root Cargo manifest. An
+application embedding this source from a separate workspace must carry
+over the three root `[patch.crates-io]` entries.
+
+```rust
+use rustpdf::{PageSize, PdfEngine, PdfOptions};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let engine = PdfEngine::new()?;
+    let options = PdfOptions::builder()
+        .page_size(PageSize::A4)
+        .margin_mm(20.0)
+        .footer("Page {page} of {pages}")
+        .build()?;
+    let bytes = engine.render_html("<h1>Hello, PDF</h1>", &options)?;
+    std::fs::write("hello.pdf", bytes)?;
+    Ok(())
+}
+```
+
+Reuse the engine across requests. Its builder accepts font bytes, a custom
+resource loader, and resource limits. The render API also accepts a
+cancellation token and exposes recoverable diagnostics.
+
+## C and Java 25
+
+The shared library is named `rustpdf_native`. See the
+[C header](crates/rustpdf-ffi/include/rustpdf.h) for buffer ownership and
+ABI v1. The Java library uses the Foreign Function & Memory API.
+
+```java
+byte[] pdf = RustPdf.builder()
+    .html("<h1>Hello, PDF</h1>")
+    .pageSize(PageSize.A4)
+    .marginMm(20)
+    .generate();
+```
+
+Build the Maven reactor with JDK 25. Supply the absolute shared library
+path and enable native access in applications using the Java library.
+
+```sh
+mvn -f bindings/java/pom.xml -Pnative-tests verify -Drustpdf.library=/absolute/path/librustpdf_native.so
+```
+
+The [Java guide](bindings/java/README.md) includes the Spring Boot
+Thymeleaf report, JVM flags and platform library names.
+
+## Compatibility and validation
+
+See [CSS support](CSS_SUPPORT.md), [security](SECURITY.md), and
+[implementation status](IMPLEMENTATION_STATUS.md) for known limits and
+validated behavior. Example sources are under [examples](examples/) and
+generated PDFs go to [output/pdf](output/pdf/).
+
+```sh
+cargo fmt --all -- --check
+cargo check --workspace --all-targets --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo bench -p rustpdf --bench render --locked
+```
+
+See [performance measurements](benchmarks/RESULTS.md) and
+[contribution guidelines](CONTRIBUTING.md). Original code is licensed under
+[Apache 2.0](LICENSE). The downstream patches and bundled fonts retain
+their respective licenses.
