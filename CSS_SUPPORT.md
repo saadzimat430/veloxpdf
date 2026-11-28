@@ -22,7 +22,6 @@ are outside the scope of each entry.
 | Break directives and line protection | Partially supported | Cascaded break-before/after and legacy aliases, break-inside avoidance, line-aware pagination and widow/orphan ranges where space permits. Left/right/recto/verso force a new page without parity handling. |
 | Headers and footers | Partially supported | Plain API/CLI text with page counters and configurable spacing. Repeating table bands work for ordinary single-column page flow. CSS running elements are planned. |
 | Browser execution | Unsupported | Script, events and interactive browser behavior are outside the renderer. |
-| Advanced publishing | Planned | Named pages, print margin boxes, true page-local flex/grid layout and more complete table fragmentation. |
 
 Arabic text shapes and renders right to left. Exact Arabic phrase
 extraction and copying can be incorrect when an extractor ignores

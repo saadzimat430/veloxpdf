@@ -24,7 +24,17 @@ mvn -f bindings/java/pom.xml -Pnative-tests verify
 
 The `native-tests` profile runs FFM lifecycle, rendering, concurrency and native error tests plus a Spring HTTP integration test. Set `VELOXPDF_TEST_FONT` to a trusted TTF or OTF path to also exercise explicit font registration.
 
-The build produces `veloxpdf/target/veloxpdf-0.1.0.jar` and `spring-example/target/veloxpdf-spring-example-0.1.0.jar` within `bindings/java`. To consume the binding from a local Maven project, run `mvn -f bindings/java/pom.xml -pl veloxpdf -am install` and depend on `org.veloxpdf:veloxpdf:0.1.0`. Distribute the native library alongside the application for each target platform.
+The build produces `veloxpdf/target/veloxpdf-0.1.0.jar` and `spring-example/target/veloxpdf-spring-example-0.1.0.jar` within `bindings/java`. To use the binding before its first Central release, run `mvn -f bindings/java/pom.xml -pl veloxpdf -am install`.
+
+```xml
+<dependency>
+    <groupId>io.github.saadzimat430</groupId>
+    <artifactId>veloxpdf</artifactId>
+    <version>0.1.0</version>
+</dependency>
+```
+
+For an automatic release from `main`, use the Maven version reported in the **Release artifacts** run summary. Distribute the matching native library from that run alongside the application for each target platform. See the [Maven Central release instructions](../../docs/releases.md#maven-central) for publishing the Java binding.
 
 ## Java API
 

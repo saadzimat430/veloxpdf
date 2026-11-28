@@ -1,5 +1,7 @@
 # VeloxPDF
 
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.saadzimat430/veloxpdf)](https://central.sonatype.com/artifact/io.github.saadzimat430/veloxpdf)
+
 VeloxPDF renders HTML and CSS into paginated PDFs in native Rust. It targets
 backend documents such as invoices, contracts and reports. It processes
 print styles, preserves vector geometry and embeds selectable text.

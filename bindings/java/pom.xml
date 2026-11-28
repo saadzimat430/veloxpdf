@@ -1,19 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"
+         child.project.url.inherit.append.path="false">
     <modelVersion>4.0.0</modelVersion>
-    <groupId>org.veloxpdf</groupId>
+    <groupId>io.github.saadzimat430</groupId>
     <artifactId>veloxpdf-java-parent</artifactId>
     <version>0.1.0</version>
     <packaging>pom</packaging>
     <name>veloxpdf Java bindings</name>
+    <description>Java 25 bindings for the VeloxPDF native HTML-to-PDF renderer.</description>
+    <url>https://github.com/saadzimat430/veloxpdf</url>
     <licenses>
         <license>
             <name>Apache License, Version 2.0</name>
             <url>https://www.apache.org/licenses/LICENSE-2.0</url>
         </license>
     </licenses>
+    <developers>
+        <developer>
+            <id>saadzimat430</id>
+            <name>Saad Zimat</name>
+            <url>https://github.com/saadzimat430</url>
+        </developer>
+    </developers>
+    <scm child.scm.connection.inherit.append.path="false"
+         child.scm.developerConnection.inherit.append.path="false"
+         child.scm.url.inherit.append.path="false">
+        <connection>scm:git:https://github.com/saadzimat430/veloxpdf.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/saadzimat430/veloxpdf.git</developerConnection>
+        <url>https://github.com/saadzimat430/veloxpdf</url>
+    </scm>
     <modules>
         <module>veloxpdf</module>
         <module>spring-example</module>
@@ -23,6 +40,9 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>6.0.3</junit.version>
         <veloxpdf.integration>false</veloxpdf.integration>
+        <veloxpdf.central.skipUpload>true</veloxpdf.central.skipUpload>
+        <veloxpdf.central.autoPublish>false</veloxpdf.central.autoPublish>
+        <veloxpdf.central.waitUntil>validated</veloxpdf.central.waitUntil>
     </properties>
     <build>
         <plugins>
@@ -50,6 +70,44 @@
         </plugins>
     </build>
     <profiles>
+        <profile>
+            <id>central-release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.8</version>
+                        <configuration>
+                            <bestPractices>true</bestPractices>
+                            <keyname>${env.MAVEN_GPG_KEY_FINGERPRINT}</keyname>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <skipUpload>${veloxpdf.central.skipUpload}</skipUpload>
+                            <autoPublish>${veloxpdf.central.autoPublish}</autoPublish>
+                            <waitUntil>${veloxpdf.central.waitUntil}</waitUntil>
+                            <excludeArtifacts>
+                                <excludeArtifact>veloxpdf-spring-example</excludeArtifact>
+                            </excludeArtifacts>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <profile>
             <id>native-tests</id>
             <properties>

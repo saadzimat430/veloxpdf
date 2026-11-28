@@ -3,7 +3,20 @@ name: Release artifacts
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     tags: ["v[0-9]*"]
+    paths:
+      - Cargo.toml
+      - Cargo.lock
+      - rust-toolchain.toml
+      - '.cargo/config*'
+      - 'crates/**/*.rs'
+      - 'crates/**/Cargo.toml'
+      - 'crates/**/assets/**'
+      - 'crates/**/include/**'
+      - 'patches/**/*.rs'
+      - 'patches/**/Cargo.toml'
+      - 'patches/**/assets/**'
 
 permissions:
   contents: read
@@ -133,16 +146,49 @@ jobs:
             dist/veloxpdf-${{ matrix.target }}.tar.gz
             dist/veloxpdf-${{ matrix.target }}.tar.gz.sha256
           if-no-files-found: error
+          overwrite: true
+
+  java:
+    name: Java 25 release
+    needs: native
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v6
-        if: matrix.target == 'x86_64-unknown-linux-gnu'
         with:
           distribution: temurin
           java-version: '25'
           cache: maven
+          cache-dependency-path: 'bindings/java/**/pom.xml'
+          server-id: central
+          server-username-env-var: CENTRAL_USERNAME
+          server-password-env-var: CENTRAL_TOKEN
+      - uses: actions/download-artifact@v8
+        with:
+          name: veloxpdf-x86_64-unknown-linux-gnu
+          path: dist
+      - name: Extract the native library built by this run
+        working-directory: dist
+        run: |
+          sha256sum -c veloxpdf-x86_64-unknown-linux-gnu.tar.gz.sha256
+          tar -xzf veloxpdf-x86_64-unknown-linux-gnu.tar.gz
+      - name: Set the Maven version for this Rust update
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: version
+        run: |
+          base_version=$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("bindings/java/pom.xml").getroot().findtext("{http://maven.apache.org/POM/4.0.0}version"))')
+          version="$base_version-rust.${GITHUB_RUN_NUMBER}.${GITHUB_SHA:0:12}"
+          mvn -B -ntp -f bindings/java/pom.xml org.codehaus.mojo:versions-maven-plugin:2.22.0:set \
+            -DnewVersion="$version" -DgenerateBackupPoms=false
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
       - name: Build and verify Java artifacts
-        if: matrix.target == 'x86_64-unknown-linux-gnu'
         env:
-          VELOXPDF_LIBRARY: ${{ github.workspace }}/target/x86_64-unknown-linux-gnu/release/libveloxpdf_native.so
+          VELOXPDF_LIBRARY: ${{ github.workspace }}/dist/veloxpdf-x86_64-unknown-linux-gnu/libveloxpdf_native.so
           VELOXPDF_TEST_FONT: ${{ github.workspace }}/crates/veloxpdf/assets/NotoSans.ttf
         run: |
           mvn -B -f bindings/java/pom.xml -Pnative-tests verify
@@ -151,10 +197,43 @@ jobs:
           cp bindings/java/spring-example/target/veloxpdf-spring-example-*.jar dist/java/
           cp LICENSE bindings/java/README.md dist/java/
           (cd dist/java && sha256sum ./*.jar > SHA256SUMS)
-        shell: bash
       - uses: actions/upload-artifact@v7
-        if: matrix.target == 'x86_64-unknown-linux-gnu'
         with:
           name: veloxpdf-java-25
           path: dist/java/
           if-no-files-found: error
+          overwrite: true
+      - name: Sign and publish the Java binding to Maven Central
+        if: steps.version.outcome == 'success'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_TOKEN: ${{ secrets.CENTRAL_TOKEN }}
+          MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+          MAVEN_GPG_KEY_FINGERPRINT: ${{ vars.MAVEN_GPG_KEY_FINGERPRINT }}
+        run: |
+          artifact="https://repo.maven.apache.org/maven2/io/github/saadzimat430/veloxpdf/$VERSION/veloxpdf-$VERSION.pom"
+          status=$(curl --silent --show-error --retry 3 --head --output /dev/null --write-out '%{http_code}' "$artifact")
+          case "$status" in
+            200) echo "Maven Central already has veloxpdf $VERSION." ;;
+            404)
+              : "${CENTRAL_USERNAME:?Set the Central Portal token username in GitHub Actions secrets}"
+              : "${CENTRAL_TOKEN:?Set the Central Portal token password in GitHub Actions secrets}"
+              : "${MAVEN_GPG_PRIVATE_KEY:?Set the GPG private key in GitHub Actions secrets}"
+              : "${MAVEN_GPG_KEY_FINGERPRINT:?Set the signing key fingerprint in GitHub Actions variables}"
+
+              GNUPGHOME=$(mktemp -d "${RUNNER_TEMP}/veloxpdf-gpg.XXXXXX")
+              export GNUPGHOME
+              trap 'gpgconf --kill all || true; rm -rf -- "$GNUPGHOME"' EXIT
+              printf '%s\n' "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --quiet --import
+              unset MAVEN_GPG_PRIVATE_KEY
+              mvn -B -ntp -f bindings/java/pom.xml -pl veloxpdf -am -Pcentral-release deploy \
+                -Dveloxpdf.central.skipUpload=false \
+                -Dveloxpdf.central.autoPublish=true \
+                -Dveloxpdf.central.waitUntil=published
+              ;;
+            *) echo "::error::Unexpected HTTP status from Maven Central: $status"; exit 1 ;;
+          esac
+          printf 'Published `io.github.saadzimat430:veloxpdf:%s`. Download the matching native package from this run.\n' \
+            "$VERSION" >> "$GITHUB_STEP_SUMMARY"
