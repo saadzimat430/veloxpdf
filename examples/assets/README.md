@@ -9,7 +9,7 @@ license text. Sources
 - [IBM Plex Mono](https://github.com/google/fonts/tree/main/ofl/ibmplexmono)
 - [Noto Sans Arabic](https://github.com/google/fonts/tree/main/ofl/notosansarabic)
 
-Rustpdf Example Sans JP and SC are renamed, regular-weight subsets of the
+VeloxPDF Example Sans JP and SC are renamed, regular-weight subsets of the
 Japanese and Simplified Chinese Noto Sans CJK OpenType fonts. The subsets
 retain the glyphs in the language labels and sample sentences in
 `multilingual.html`. Copyright © 2014–2021 Adobe. See the accompanying Noto

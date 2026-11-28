@@ -1710,47 +1710,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustpdf"
-version = "0.1.0"
-dependencies = [
- "anyrender",
- "blitz-dom",
- "blitz-html",
- "blitz-paint",
- "blitz-traits",
- "cap-std",
- "cssparser",
- "data-url",
- "html5ever",
- "image",
- "krilla",
- "kurbo 0.12.0",
- "parley",
- "peniko",
- "stylo",
- "stylo_traits",
- "thiserror",
- "ttf-parser",
-]
-
-[[package]]
-name = "rustpdf-ffi"
-version = "0.1.0"
-dependencies = [
- "rustpdf",
-]
-
-[[package]]
-name = "rustpdf-fuzz"
-version = "0.0.0"
-dependencies = [
- "base64",
- "libfuzzer-sys",
- "rustpdf",
- "rustpdf-ffi",
-]
-
-[[package]]
 name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2479,6 +2438,47 @@ name = "utf_types"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
+
+[[package]]
+name = "veloxpdf"
+version = "0.1.0"
+dependencies = [
+ "anyrender",
+ "blitz-dom",
+ "blitz-html",
+ "blitz-paint",
+ "blitz-traits",
+ "cap-std",
+ "cssparser",
+ "data-url",
+ "html5ever",
+ "image",
+ "krilla",
+ "kurbo 0.12.0",
+ "parley",
+ "peniko",
+ "stylo",
+ "stylo_traits",
+ "thiserror",
+ "ttf-parser",
+]
+
+[[package]]
+name = "veloxpdf-ffi"
+version = "0.1.0"
+dependencies = [
+ "veloxpdf",
+]
+
+[[package]]
+name = "veloxpdf-fuzz"
+version = "0.0.0"
+dependencies = [
+ "base64",
+ "libfuzzer-sys",
+ "veloxpdf",
+ "veloxpdf-ffi",
+]
 
 [[package]]
 name = "version_check"

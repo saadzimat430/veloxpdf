@@ -1,4 +1,4 @@
-# rustpdf development guide
+# veloxpdf development guide
 
 The workspace implements headless HTML-to-PDF rendering in Rust. Read
 [ARCHITECTURE.md](ARCHITECTURE.md) before changing the rendering pipeline and

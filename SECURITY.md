@@ -10,7 +10,7 @@ or event handlers. Default resource loading accepts bounded data URLs.
 A caller can opt in to capability-scoped filesystem reads through
 `DirectoryLoader`, which rejects absolute foreign origins, bad path
 components and directory escapes. A custom loader is trusted application
-code. rustpdf provides no HTTP loader. Applications that supply one must
+code. veloxpdf provides no HTTP loader. Applications that supply one must
 enforce their own address, DNS and redirect policy.
 
 Independent limits cover HTML bytes, DOM nodes and depth, CSS token and

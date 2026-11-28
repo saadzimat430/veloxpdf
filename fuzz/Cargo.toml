@@ -1,5 +1,5 @@
 [package]
-name = "rustpdf-fuzz"
+name = "veloxpdf-fuzz"
 version = "0.0.0"
 edition = "2024"
 publish = false
@@ -13,8 +13,8 @@ members = ["."]
 [dependencies]
 base64 = "0.22"
 libfuzzer-sys = "0.4"
-rustpdf = { path = "../crates/rustpdf" }
-rustpdf_native = { path = "../crates/rustpdf-ffi", package = "rustpdf-ffi" }
+veloxpdf = { path = "../crates/veloxpdf" }
+veloxpdf_native = { path = "../crates/veloxpdf-ffi", package = "veloxpdf-ffi" }
 
 [patch.crates-io]
 blitz-dom = { path = "../patches/blitz-dom" }

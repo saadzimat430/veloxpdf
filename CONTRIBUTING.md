@@ -13,7 +13,7 @@ cargo build --workspace --release --locked
 
 Run `python examples/render.py` after a release build to regenerate example
 PDFs. Review layout changes with Poppler and compare extracted text using an
-independent PDF parser. Use `cargo bench -p rustpdf --bench render` for the
+independent PDF parser. Use `cargo bench -p veloxpdf --bench render` for the
 Criterion suite. Include measured hardware and invocation details when
 reporting results.
 

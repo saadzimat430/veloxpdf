@@ -5,7 +5,7 @@ and throughput by input bytes. Its JSON estimates and samples are stored
 under `target/criterion/html-to-pdf`.
 
 ```sh
-cargo bench -p rustpdf --bench render --locked
+cargo bench -p veloxpdf --bench render --locked
 ```
 
 For an end-to-end CLI run, render the example suite with

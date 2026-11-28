@@ -15,5 +15,5 @@ fuzz_target!(|data: &[u8]| {
         html.push_str("</tr>");
     }
     html.push_str("</tbody></table>");
-    rustpdf_fuzz::render(&html);
+    veloxpdf_fuzz::render(&html);
 });

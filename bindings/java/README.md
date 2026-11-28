@@ -1,6 +1,6 @@
 # Java 25 and Spring Boot
 
-The Java library uses the Java 25 Foreign Function & Memory API to call the rustpdf C ABI. The library has no Java runtime dependencies. The Spring Boot 4 example serves a Thymeleaf financial report with merged table cells.
+The Java library uses the Java 25 Foreign Function & Memory API to call the veloxpdf C ABI. The library has no Java runtime dependencies. The Spring Boot 4 example serves a Thymeleaf financial report with merged table cells.
 
 The Java API targets 64-bit Linux and macOS on x86-64 or ARM64 and 64-bit Windows on x86-64. The native library and JVM must use the same architecture. Build the native library on the target platform and use a JDK 25 installation with Maven 3.9 or newer. [Java FFM API](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/foreign/package-summary.html)
 
@@ -9,34 +9,34 @@ The Java API targets 64-bit Linux and macOS on x86-64 or ARM64 and 64-bit Window
 Run these commands from the repository root. Set `JAVA_HOME` to the JDK 25 installation before invoking Maven.
 
 ```sh
-cargo build --release -p rustpdf-ffi
+cargo build --release -p veloxpdf-ffi
 mvn -f bindings/java/pom.xml verify
 
-# Linux. On macOS, use target/release/librustpdf_native.dylib.
-RUSTPDF_LIBRARY="$PWD/target/release/librustpdf_native.so" \
+# Linux. On macOS, use target/release/libveloxpdf_native.dylib.
+VELOXPDF_LIBRARY="$PWD/target/release/libveloxpdf_native.so" \
   mvn -f bindings/java/pom.xml -Pnative-tests verify
 ```
 
 ```powershell
-$env:RUSTPDF_LIBRARY = (Resolve-Path target/release/rustpdf_native.dll).Path
+$env:VELOXPDF_LIBRARY = (Resolve-Path target/release/veloxpdf_native.dll).Path
 mvn -f bindings/java/pom.xml -Pnative-tests verify
 ```
 
-The `native-tests` profile runs FFM lifecycle, rendering, concurrency and native error tests plus a Spring HTTP integration test. Set `RUSTPDF_TEST_FONT` to a trusted TTF or OTF path to also exercise explicit font registration.
+The `native-tests` profile runs FFM lifecycle, rendering, concurrency and native error tests plus a Spring HTTP integration test. Set `VELOXPDF_TEST_FONT` to a trusted TTF or OTF path to also exercise explicit font registration.
 
-The build produces `rustpdf/target/rustpdf-0.1.0.jar` and `spring-example/target/rustpdf-spring-example-0.1.0.jar` within `bindings/java`. To consume the binding from a local Maven project, run `mvn -f bindings/java/pom.xml -pl rustpdf -am install` and depend on `org.rustpdf:rustpdf:0.1.0`. Distribute the native library alongside the application for each target platform.
+The build produces `veloxpdf/target/veloxpdf-0.1.0.jar` and `spring-example/target/veloxpdf-spring-example-0.1.0.jar` within `bindings/java`. To consume the binding from a local Maven project, run `mvn -f bindings/java/pom.xml -pl veloxpdf -am install` and depend on `org.veloxpdf:veloxpdf:0.1.0`. Distribute the native library alongside the application for each target platform.
 
 ## Java API
 
-Launch classpath applications with `--enable-native-access=ALL-UNNAMED`. Applications using the binding JAR on the module path can grant access to `org.rustpdf` with `--enable-native-access=org.rustpdf`. Configure the native library with the JVM property `-Drustpdf.library=/absolute/path/to/library` or the `RUSTPDF_LIBRARY` environment variable. Otherwise, the JVM searches `java.library.path` for `rustpdf_native`.
+Launch classpath applications with `--enable-native-access=ALL-UNNAMED`. Applications using the binding JAR on the module path can grant access to `org.veloxpdf` with `--enable-native-access=org.veloxpdf`. Configure the native library with the JVM property `-Dveloxpdf.library=/absolute/path/to/library` or the `VELOXPDF_LIBRARY` environment variable. Otherwise, the JVM searches `java.library.path` for `veloxpdf_native`.
 
 ```java
 import java.nio.file.Files;
 import java.nio.file.Path;
-import org.rustpdf.PageSize;
-import org.rustpdf.RustPdf;
+import org.veloxpdf.PageSize;
+import org.veloxpdf.VeloxPdf;
 
-byte[] pdf = RustPdf.builder()
+byte[] pdf = VeloxPdf.builder()
     .html("<!doctype html><h1>Bonjour!</h1><p>Hello from Java.</p>")
     .pageSize(PageSize.A4)
     .marginMm(20)
@@ -44,12 +44,12 @@ byte[] pdf = RustPdf.builder()
 Files.write(Path.of("hello.pdf"), pdf);
 ```
 
-Reuse a `PdfEngine` when rendering many documents. Share the engine and the immutable `PdfOptions` across calls. Close the engine after use. Closing waits for active calls and releases the native handle. Each call copies the resulting PDF into a Java `byte[]` and frees the native buffer. Native failures surface as `RustPdfException` with the C ABI status when available.
+Reuse a `PdfEngine` when rendering many documents. Share the engine and the immutable `PdfOptions` across calls. Close the engine after use. Closing waits for active calls and releases the native handle. Each call copies the resulting PDF into a Java `byte[]` and frees the native buffer. Native failures surface as `VeloxPdfException` with the C ABI status when available.
 
 ```java
 import java.nio.file.Path;
-import org.rustpdf.PdfEngine;
-import org.rustpdf.PdfOptions;
+import org.veloxpdf.PdfEngine;
+import org.veloxpdf.PdfOptions;
 
 var pages = PdfOptions.builder().marginMm(18).build();
 try (var engine = PdfEngine.builder()
@@ -66,18 +66,18 @@ The binding dispatches calls from virtual threads to platform workers so the nat
 
 ## Spring Boot example
 
-With `RUSTPDF_LIBRARY` set, start the application and request the report. [Spring Boot 4.1.2 release](https://spring.io/blog/2026/10/23/spring-boot-4-1-2-available-now/)
+With `VELOXPDF_LIBRARY` set, start the application and request the report. [Spring Boot 4.1.2 release](https://spring.io/blog/2026/10/23/spring-boot-4-1-2-available-now/)
 
 ```sh
 "$JAVA_HOME/bin/java" --enable-native-access=ALL-UNNAMED \
-  -jar bindings/java/spring-example/target/rustpdf-spring-example-0.1.0.jar
+  -jar bindings/java/spring-example/target/veloxpdf-spring-example-0.1.0.jar
 
 curl --fail 'http://localhost:8080/reports/financial.pdf?customer=Atlas' -o financial-report.pdf
 ```
 
 ```powershell
 & "$env:JAVA_HOME/bin/java.exe" --enable-native-access=ALL-UNNAMED `
-  -jar bindings/java/spring-example/target/rustpdf-spring-example-0.1.0.jar
+  -jar bindings/java/spring-example/target/veloxpdf-spring-example-0.1.0.jar
 
 curl.exe --fail 'http://localhost:8080/reports/financial.pdf?customer=Atlas' -o financial-report.pdf
 ```
@@ -86,9 +86,9 @@ The controller renders an escaped `customer` value into an HTML template and use
 
 | Spring property | Default |
 | --- | --- |
-| `rustpdf.max-input-bytes` | `1048576` |
-| `rustpdf.max-pages` | `20` |
-| `rustpdf.font-path` | No explicit font registration |
-| `rustpdf.font-family` | `sans-serif` |
+| `veloxpdf.max-input-bytes` | `1048576` |
+| `veloxpdf.max-pages` | `20` |
+| `veloxpdf.font-path` | No explicit font registration |
+| `veloxpdf.font-family` | `sans-serif` |
 
-For example, pass `--rustpdf.font-path=/opt/fonts/ReportSans.ttf --rustpdf.font-family='Report Sans'` after the JAR path. Use a font whose license permits embedding.
+For example, pass `--veloxpdf.font-path=/opt/fonts/ReportSans.ttf --veloxpdf.font-family='Report Sans'` after the JAR path. Use a font whose license permits embedding.

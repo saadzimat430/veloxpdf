@@ -51,31 +51,31 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - run: cargo build --release --locked -p rustpdf-ffi
+      - run: cargo build --release --locked -p veloxpdf-ffi
       - name: Verify Java and Spring Boot native integration
         env:
-          RUSTPDF_LIBRARY: ${{ github.workspace }}/target/release/librustpdf_native.so
-          RUSTPDF_TEST_FONT: ${{ github.workspace }}/crates/rustpdf/assets/NotoSans.ttf
+          VELOXPDF_LIBRARY: ${{ github.workspace }}/target/release/libveloxpdf_native.so
+          VELOXPDF_TEST_FONT: ${{ github.workspace }}/crates/veloxpdf/assets/NotoSans.ttf
         run: mvn -B -f bindings/java/pom.xml -Pnative-tests verify
       - name: Compile and run the C smoke client
         run: |
           gcc -std=c17 -Wall -Wextra -Werror \
-            -Icrates/rustpdf-ffi/include crates/rustpdf-ffi/tests/abi_smoke.c \
-            -Ltarget/release -Wl,-rpath,"$PWD/target/release" -lrustpdf_native \
-            -o target/release/rustpdf-c-smoke
-          target/release/rustpdf-c-smoke target/release/rustpdf-c-smoke.pdf
+            -Icrates/veloxpdf-ffi/include crates/veloxpdf-ffi/tests/abi_smoke.c \
+            -Ltarget/release -Wl,-rpath,"$PWD/target/release" -lveloxpdf_native \
+            -o target/release/veloxpdf-c-smoke
+          target/release/veloxpdf-c-smoke target/release/veloxpdf-c-smoke.pdf
       - name: Validate and rasterize the smoke PDF with Poppler
         run: |
           sudo apt-get update
           sudo apt-get install -y poppler-utils
-          pdfinfo target/release/rustpdf-c-smoke.pdf
-          pdftotext target/release/rustpdf-c-smoke.pdf - | grep -F 'Smoke test from C'
+          pdfinfo target/release/veloxpdf-c-smoke.pdf
+          pdftotext target/release/veloxpdf-c-smoke.pdf - | grep -F 'Smoke test from C'
           pdftoppm -singlefile -scale-to 600 -png \
-            target/release/rustpdf-c-smoke.pdf target/release/rustpdf-c-smoke
+            target/release/veloxpdf-c-smoke.pdf target/release/veloxpdf-c-smoke
       - uses: actions/upload-artifact@v7
         with:
           name: pdf-smoke
           path: |
-            target/release/rustpdf-c-smoke.pdf
-            target/release/rustpdf-c-smoke.png
+            target/release/veloxpdf-c-smoke.pdf
+            target/release/veloxpdf-c-smoke.png
           if-no-files-found: error

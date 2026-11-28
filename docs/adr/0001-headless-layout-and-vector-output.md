@@ -22,4 +22,4 @@ uses html5ever, cssparser, selectors, Stylo, Taffy and Parley transitively.
 Parley uses HarfRust and Fontique for shaping and discovery. Krilla handles
 path drawing and PDF font subsets. SVG paint passes through usvg and
 AnyRender. No graphics window, browser, JavaScript runtime or network client
-is linked by rustpdf.
+is linked by veloxpdf.

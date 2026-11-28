@@ -3,11 +3,11 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <groupId>org.rustpdf</groupId>
-    <artifactId>rustpdf-java-parent</artifactId>
+    <groupId>org.veloxpdf</groupId>
+    <artifactId>veloxpdf-java-parent</artifactId>
     <version>0.1.0</version>
     <packaging>pom</packaging>
-    <name>rustpdf Java bindings</name>
+    <name>veloxpdf Java bindings</name>
     <licenses>
         <license>
             <name>Apache License, Version 2.0</name>
@@ -15,14 +15,14 @@
         </license>
     </licenses>
     <modules>
-        <module>rustpdf</module>
+        <module>veloxpdf</module>
         <module>spring-example</module>
     </modules>
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>6.0.3</junit.version>
-        <rustpdf.integration>false</rustpdf.integration>
+        <veloxpdf.integration>false</veloxpdf.integration>
     </properties>
     <build>
         <plugins>
@@ -43,7 +43,7 @@
                 <configuration>
                     <argLine>--enable-native-access=ALL-UNNAMED</argLine>
                     <systemPropertyVariables>
-                        <rustpdf.integration>${rustpdf.integration}</rustpdf.integration>
+                        <veloxpdf.integration>${veloxpdf.integration}</veloxpdf.integration>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
@@ -53,7 +53,7 @@
         <profile>
             <id>native-tests</id>
             <properties>
-                <rustpdf.integration>true</rustpdf.integration>
+                <veloxpdf.integration>true</veloxpdf.integration>
             </properties>
         </profile>
     </profiles>

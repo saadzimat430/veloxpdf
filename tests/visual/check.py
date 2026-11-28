@@ -105,7 +105,7 @@ def validate(name, path):
     reader = PdfReader(path, strict=True)
     require(len(reader.pages) in expected_pages, f"unexpected page count {len(reader.pages)}")
     require(reader.metadata is not None, "missing document metadata")
-    require(reader.metadata.author == "rustpdf examples", "generated author metadata is absent")
+    require(reader.metadata.author == "veloxpdf examples", "generated author metadata is absent")
     pages = []
     resource_sets = []
     for page in reader.pages:
@@ -135,7 +135,7 @@ def validate(name, path):
     if name in ("arabic-rtl", "multilingual"):
         require(any("NotoSansArabic" in font for font in fonts), "Arabic font was not embedded")
     if name == "multilingual":
-        for family in ("RustpdfExampleSansSC", "RustpdfExampleSansJP"):
+        for family in ("VeloxPDFExampleSansSC", "VeloxPDFExampleSansJP"):
             require(any(family in font for font in fonts), f"{family} was not embedded")
     images = image_count(resource_sets)
     require(images == int(name == "financial-report"), f"unexpected embedded image count {images}")

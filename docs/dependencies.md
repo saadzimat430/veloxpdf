@@ -1,6 +1,6 @@
 # Dependency licenses
 
-Original RustPDF source is Apache-2.0. The Rust workspace also contains licensed third-party code. The list below is based on the resolved manifests in `Cargo.lock`. The native release archives include the lockfile, a dependency source inventory, and license and notice files shipped by the packages.
+Original VeloxPDF source is Apache-2.0. The Rust workspace also contains licensed third-party code. The list below is based on the resolved manifests in `Cargo.lock`. The native release archives include the lockfile, a dependency source inventory, and license and notice files shipped by the packages.
 
 | Role | Resolved component | Declared license |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Original RustPDF source is Apache-2.0. The Rust workspace also contains licensed
 
 Transitive package manifests also declare 0BSD, BSD-2-Clause, BSD-3-Clause, BSL-1.0, ISC, Unicode-3.0, Unlicense, and Zlib in standalone or combined SPDX expressions.
 
-Patched Blitz DOM, Blitz HTML, and Blitz Paint sources are under `patches/blitz-dom`, `patches/blitz-html`, and `patches/blitz-paint`. Each directory retains its upstream MIT and Apache-2.0 license files. The bundled Noto Sans font is distributed under the SIL Open Font License 1.1, included as `OFL-NotoSans.txt` in native distributions and under `crates/rustpdf/assets` in the source tree.
+Patched Blitz DOM, Blitz HTML, and Blitz Paint sources are under `patches/blitz-dom`, `patches/blitz-html`, and `patches/blitz-paint`. Each directory retains its upstream MIT and Apache-2.0 license files. The bundled Noto Sans font is distributed under the SIL Open Font License 1.1, included as `OFL-NotoSans.txt` in native distributions and under `crates/veloxpdf/assets` in the source tree.
 
 ## MPL source availability
 

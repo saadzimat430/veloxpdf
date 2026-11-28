@@ -19,7 +19,7 @@ cargo check --workspace --all-targets --offline --locked
 cargo clippy --workspace --all-targets --offline --locked -- -D warnings
 cargo test --workspace --offline --locked
 cargo build --workspace --release --offline --locked
-cargo bench -p rustpdf --bench render --offline --locked
+cargo bench -p veloxpdf --bench render --offline --locked
 python examples/render.py
 ```
 
@@ -30,6 +30,6 @@ settings or the offline flag.
 The Java tests use JDK 25 and the absolute path to the compiled DLL.
 
 ```powershell
-$dll = (Resolve-Path target/release/rustpdf_native.dll).Path
-mvn -f bindings/java/pom.xml -Pnative-tests "-Drustpdf.library=$dll" verify
+$dll = (Resolve-Path target/release/veloxpdf_native.dll).Path
+mvn -f bindings/java/pom.xml -Pnative-tests "-Dveloxpdf.library=$dll" verify
 ```

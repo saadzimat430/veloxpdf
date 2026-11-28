@@ -5,8 +5,8 @@ Measured on Windows x86-64 on an AMD64 Family 23 Model 96 host with Rust
 engine was reused across samples.
 
 ```sh
-cargo bench -p rustpdf --bench render --locked -- --warm-up-time 0.3 --measurement-time 1 --noplot
-cargo run --release -p rustpdf --example profile -- examples/invoice.html 60 4
+cargo bench -p veloxpdf --bench render --locked -- --warm-up-time 0.3 --measurement-time 1 --noplot
+cargo run --release -p veloxpdf --example profile -- examples/invoice.html 60 4
 ```
 
 ## Criterion

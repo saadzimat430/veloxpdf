@@ -1,6 +1,6 @@
-# rustpdf specification
+# veloxpdf specification
 
-rustpdf accepts UTF-8 HTML and a documented CSS print subset, produces PDF
+veloxpdf accepts UTF-8 HTML and a documented CSS print subset, produces PDF
 with vector graphics and selectable embedded text, and exposes the same
 engine from Rust, a CLI, and native bindings. The renderer has no runtime
 browser requirement. Each caller controls fonts, resource policy and

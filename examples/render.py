@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the example suite using a locally built rustpdf CLI."""
+"""Render the example suite using a locally built veloxpdf CLI."""
 
 import argparse
 import os
@@ -25,8 +25,8 @@ EXAMPLES = (
         "multilingual",
         (
             "--font", ASSETS / "NotoSansArabic.ttf",
-            "--font", ASSETS / "RustpdfExampleSansSC-Regular.otf",
-            "--font", ASSETS / "RustpdfExampleSansJP-Regular.otf",
+            "--font", ASSETS / "VeloxPDFExampleSansSC-Regular.otf",
+            "--font", ASSETS / "VeloxPDFExampleSansJP-Regular.otf",
         ),
     ),
     ("custom-typography", ("--font", ASSETS / "IBMPlexMono-Regular.ttf")),
@@ -44,7 +44,7 @@ EXAMPLES = (
 
 
 def main():
-    binary_name = "rustpdf.exe" if os.name == "nt" else "rustpdf"
+    binary_name = "veloxpdf.exe" if os.name == "nt" else "veloxpdf"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--binary", type=Path, default=ROOT / "target" / "release" / binary_name
@@ -69,7 +69,7 @@ def main():
                 HERE,
                 "--no-system-fonts",
                 "--author",
-                "rustpdf examples",
+                "veloxpdf examples",
                 *options,
             ],
             check=True,

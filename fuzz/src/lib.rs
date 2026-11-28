@@ -1,6 +1,6 @@
 use std::{sync::LazyLock, time::Duration};
 
-use rustpdf::{PdfEngine, PdfOptions, ResourceLimits};
+use veloxpdf::{PdfEngine, PdfOptions, ResourceLimits};
 
 static ENGINE: LazyLock<PdfEngine> = LazyLock::new(|| {
     let limits = ResourceLimits {

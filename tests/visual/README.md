@@ -1,6 +1,6 @@
 # PDF regression checks
 
-Build rustpdf and regenerate the fixture PDFs before running the checker.
+Build veloxpdf and regenerate the fixture PDFs before running the checker.
 The checker needs Python with pypdf and Pillow and Poppler's pdftoppm.
 
 ```sh
