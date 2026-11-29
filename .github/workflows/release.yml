@@ -218,11 +218,43 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         id: version
         run: |
-          base_version=$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("bindings/java/pom.xml").getroot().findtext("{http://maven.apache.org/POM/4.0.0}version"))')
-          version="$base_version-rust.${GITHUB_RUN_NUMBER}.${GITHUB_SHA:0:12}"
-          mvn -B -ntp -f bindings/java/pom.xml org.codehaus.mojo:versions-maven-plugin:2.22.0:set \
-            -DnewVersion="$version" -DgenerateBackupPoms=false
-          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          namespace = "http://maven.apache.org/POM/4.0.0"
+          ns = {"": namespace}
+          ET.register_namespace("", namespace)
+          ET.register_namespace("xsi", "http://www.w3.org/2001/XMLSchema-instance")
+
+          reactor_path = Path("bindings/java/pom.xml")
+          reactor = ET.parse(reactor_path)
+          reactor_version = reactor.find("version", ns)
+          if reactor_version is None or not reactor_version.text:
+              raise SystemExit(f"Missing project version in {reactor_path}")
+          base_version = reactor_version.text.strip()
+          run = os.environ["GITHUB_RUN_NUMBER"]
+          sha = os.environ["GITHUB_SHA"][:12]
+          version = f"{base_version}-rust.{run}.{sha}"
+          coordinates = ("groupId", "artifactId", "version")
+          reactor_id = tuple(reactor.findtext(field, namespaces=ns) for field in coordinates)
+          updates = [(reactor_path, reactor, reactor_version)]
+
+          for module in reactor.findall("modules/module", ns):
+              module_path = reactor_path.parent / module.text.strip() / "pom.xml"
+              child = ET.parse(module_path)
+              parent_id = tuple(child.findtext(f"parent/{field}", namespaces=ns) for field in coordinates)
+              if parent_id != reactor_id:
+                  raise SystemExit(f"{module_path} must inherit from {reactor_path} at {base_version}")
+              updates.append((module_path, child, child.find("parent/version", ns)))
+
+          for path, pom, version_element in updates:
+              version_element.text = version
+              pom.write(path, encoding="utf-8", xml_declaration=True)
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write(f"version={version}\n")
+          PY
       - name: Build and verify Java artifacts
         env:
           VELOXPDF_TEST_FONT: ${{ github.workspace }}/crates/veloxpdf/assets/NotoSans.ttf
