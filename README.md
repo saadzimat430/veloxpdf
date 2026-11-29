@@ -2,6 +2,7 @@
 
 <a href="https://crates.io/crates/veloxpdf"><img src="https://crates.io/favicon.ico" width="20" height="20" alt=""> <img src="https://img.shields.io/crates/v/veloxpdf" alt="crates.io"></a>
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.saadzimat430/veloxpdf)](https://central.sonatype.com/artifact/io.github.saadzimat430/veloxpdf)
+[![PyPI](https://img.shields.io/pypi/v/veloxpdf)](https://pypi.org/project/veloxpdf/)
 [![Rust dependency audit](https://github.com/saadzimat430/veloxpdf/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/saadzimat430/veloxpdf/actions/workflows/security.yml)
 
 **Built in Rust. From 5,000 HTML table rows to a 117-page PDF in one second.**
@@ -162,8 +163,14 @@ Thymeleaf report, JVM flags and platform library names.
 
 ## Python
 
-Install a platform wheel from the **Release artifacts** workflow. The wheel
-bundles the native library and supports Python 3.10 or later.
+Install VeloxPDF from PyPI. The wheel bundles the native library and supports
+Python 3.10 or later.
+
+```sh
+python -m pip install veloxpdf
+```
+
+[VeloxPDF on PyPI](https://pypi.org/project/veloxpdf/)
 
 ```python
 from pathlib import Path

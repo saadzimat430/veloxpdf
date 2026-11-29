@@ -7,15 +7,22 @@ and ARM64, and glibc Linux x86-64 and ARM64.
 
 ## Install
 
-Download the `veloxpdf-python-<target>` artifact for your platform from a
-**Release artifacts** workflow run, extract it, and install its wheel.
+Install VeloxPDF from PyPI.
+
+```sh
+python -m pip install veloxpdf
+```
+
+[VeloxPDF on PyPI](https://pypi.org/project/veloxpdf/)
+
+To install a wheel from a specific **Release artifacts** workflow run, download
+and extract the `veloxpdf-python-<target>` artifact for your platform.
 
 ```sh
 python -m pip install /path/to/veloxpdf-0.1.0-py3-none-win_amd64.whl
 ```
 
-Linux wheels encode their minimum glibc version in the `manylinux` tag. Once a
-version is published to PyPI, install it with `python -m pip install veloxpdf`.
+Linux wheels encode their minimum glibc version in the `manylinux` tag.
 
 ## Render a PDF
 
