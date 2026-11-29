@@ -1,6 +1,6 @@
 # Release artifacts
 
-**Release artifacts** runs on Rust, Java, and release workflow updates pushed to `main`, on `v` version tags, and on manual dispatch. The workflow compiles and tests on native runners for Linux x86-64 and ARM64, Windows x86-64, and macOS x86-64 and ARM64. Consult the runs for validation on each platform.
+**Release artifacts** runs on Rust, Java, Python, and release workflow updates pushed to `main`, on `v` version tags, and on manual dispatch. The workflow compiles and tests on native runners for Linux x86-64 and ARM64, Windows x86-64, and macOS x86-64 and ARM64. Consult the runs for validation on each platform.
 
 Each native workflow artifact contains a tar archive with `veloxpdf`, the shared library, C header, and dependency notices. The MSVC package also contains the C import library. A `.sha256` file accompanies each archive. Extract the outer workflow download first, then verify the inner archive SHA-256 before extracting it.
 
@@ -11,6 +11,11 @@ tar -xzf veloxpdf-x86_64-unknown-linux-gnu.tar.gz
 
 The `veloxpdf-java-25` artifact contains the Java binding and executable Spring Boot example JARs, with `SHA256SUMS` for both. The binding JAR embeds the native libraries and dependency notices from all five packages built by the same workflow run. The binding setup guide covers JVM native-access flags and configuration. [Java binding guide](../bindings/java/README.md)
 
+Each `veloxpdf-python-<target>` artifact contains a wheel with the shared
+library and dependency notices from the matching native archive. The Python
+job installs and tests the bundled wheel on the target runner.
+[Python binding guide](../bindings/python/README.md)
+
 For a local native build and test run, use the pinned toolchain and locked dependency versions.
 
 ~~~sh
@@ -19,6 +24,19 @@ cargo build --workspace --release --locked
 ~~~
 
 Run the C client smoke test to verify shared-library linkage on the current platform. [C ABI smoke test](../crates/veloxpdf-ffi/README.md)
+
+## PyPI
+
+Set the Python version in `pyproject.toml` to match the release tag, such as
+`0.1.0` for `v0.1.0`. Wheels are available as workflow artifacts on pushes
+to `main`, tag pushes, and manual runs. Tag pushes can also publish all five
+wheels to PyPI through Trusted Publishing.
+
+Configure a PyPI Trusted Publisher for the `veloxpdf` project using the
+`saadzimat430/veloxpdf` repository, the `release.yml` workflow, and the
+`pypi` environment. Create that environment in GitHub and set the repository
+Actions variable `PUBLISH_PYPI` to `true` to enable the publishing job.
+[PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/using-a-publisher/)
 
 ## crates.io
 

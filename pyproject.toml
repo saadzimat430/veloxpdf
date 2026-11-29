@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "veloxpdf"
+version = "0.1.0"
+description = "Python bindings for the VeloxPDF HTML-to-PDF renderer"
+readme = "bindings/python/README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.urls]
+Repository = "https://github.com/saadzimat430/veloxpdf"
+
+[tool.setuptools.packages.find]
+where = ["bindings/python/src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+veloxpdf = ["py.typed", "_lib/*", "_lib/third-party/*", "_lib/third-party/*/*"]

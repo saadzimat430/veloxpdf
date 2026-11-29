@@ -139,6 +139,21 @@ mvn -f bindings/java/pom.xml -Pnative-tests verify -Dveloxpdf.library=/absolute/
 The [Java guide](bindings/java/README.md) includes the Spring Boot
 Thymeleaf report, JVM flags and platform library names.
 
+## Python
+
+Install a platform wheel from the **Release artifacts** workflow. The wheel
+bundles the native library and supports Python 3.10 or later.
+
+```python
+from pathlib import Path
+from veloxpdf import render_html
+
+Path("hello.pdf").write_bytes(render_html("<h1>Hello, PDF</h1>"))
+```
+
+The [Python guide](bindings/python/README.md) covers installation, reusable
+engines, page options, font registration, and local development.
+
 ## Compatibility and validation
 
 See [CSS support](CSS_SUPPORT.md), [security](SECURITY.md), and

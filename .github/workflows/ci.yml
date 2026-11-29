@@ -40,7 +40,7 @@ jobs:
       - run: cargo deny --locked check licenses
 
   integration:
-    name: Java 25, C ABI, and PDF smoke
+    name: Java 25, Python, C ABI, and PDF smoke
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -52,6 +52,15 @@ jobs:
           java-version: '25'
           cache: maven
       - run: cargo build --release --locked -p veloxpdf-ffi
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.10'
+      - name: Test the Python source install against the native library
+        env:
+          VELOXPDF_LIBRARY: ${{ github.workspace }}/target/release/libveloxpdf_native.so
+        run: |
+          python -m pip install . pypdf
+          python -m unittest discover -s bindings/python/tests -v
       - name: Verify Java and Spring Boot native integration
         env:
           VELOXPDF_LIBRARY: ${{ github.workspace }}/target/release/libveloxpdf_native.so

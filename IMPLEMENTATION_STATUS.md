@@ -1,8 +1,8 @@
 # Implementation status
 
 The workspace has an end-to-end native rendering pipeline, public Rust API,
-CLI, C ABI, Java FFM binding and Spring Boot example. The renderer uses
-headless HTML5 and CSS layout and emits paginated vector PDF. See
+CLI, C ABI, Java FFM binding, Spring Boot example, and Python binding. The
+renderer uses headless HTML5 and CSS layout and emits paginated vector PDF. See
 [CSS support](CSS_SUPPORT.md) for compatibility limits.
 
 ## Implemented
@@ -17,7 +17,7 @@ headless HTML5 and CSS layout and emits paginated vector PDF. See
 - Bounded embedded resources, an optional directory capability and
   cooperative timeout and cancellation.
 - A Rust library, command-line executable, C header and library, Java 25
-  Maven reactor, and Spring Boot 4 report endpoint.
+  Maven reactor, Spring Boot 4 report endpoint, and Python 3.10+ package.
 - Example source documents, automated renderer and table tests, independent
   structural/visual check script, and Criterion workload definitions.
 
@@ -42,6 +42,8 @@ headless HTML5 and CSS layout and emits paginated vector PDF. See
   single landscape Letter PDF, checked with Poppler.
 - JDK 25.0.2 and Maven 3.9.11 passed all 10 Java and Spring tests against
   the release DLL, including real concurrent HTTP requests.
+- Python 3.12 passed nine integration tests against the release DLL and
+  again from an installed Windows wheel that bundled the DLL.
 - Generated 12 PDFs and rasterized 18 pages with Poppler. The independent
   structure and extraction checker passed 10 fixtures. The two Arabic
   fixtures render correctly, but exact Arabic phrase extraction remained

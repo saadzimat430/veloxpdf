@@ -18,6 +18,9 @@ on:
       - 'patches/**/Cargo.toml'
       - 'patches/**/assets/**'
       - 'bindings/java/**'
+      - 'bindings/python/**'
+      - pyproject.toml
+      - setup.py
       - '.github/workflows/release.yml'
 
 permissions:
@@ -170,6 +173,118 @@ jobs:
             dist/veloxpdf-${{ matrix.target }}.tar.gz.sha256
           if-no-files-found: error
           overwrite: true
+
+  python:
+    name: Python wheel for ${{ matrix.target }}
+    needs: native
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            library: libveloxpdf_native.so
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            library: libveloxpdf_native.so
+          - os: windows-2025
+            target: x86_64-pc-windows-msvc
+            library: veloxpdf_native.dll
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            library: libveloxpdf_native.dylib
+            mac_platform: macosx-10.12-x86_64
+          - os: macos-15
+            target: aarch64-apple-darwin
+            library: libveloxpdf_native.dylib
+            mac_platform: macosx-11.0-arm64
+    runs-on: ${{ matrix.os }}
+    env:
+      TARGET: ${{ matrix.target }}
+      LIBRARY: ${{ matrix.library }}
+      MAC_PLATFORM: ${{ matrix.mac_platform }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v8
+        with:
+          name: veloxpdf-${{ matrix.target }}
+          path: native-dist
+      - name: Verify and stage the native library and notices
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $package = "veloxpdf-$env:TARGET"
+          $archive = "native-dist/$package.tar.gz"
+          $expected = (Get-Content "$archive.sha256" -Raw).Split()[0]
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $expected) {
+            throw "Checksum mismatch for $archive"
+          }
+          tar -xzf $archive -C native-dist
+          $source = "native-dist/$package"
+          $destination = New-Item -ItemType Directory 'bindings/python/src/veloxpdf/_lib'
+          Copy-Item "$source/$env:LIBRARY", "$source/OFL-NotoSans.txt" -Destination $destination
+          Copy-Item "$source/third-party" -Destination $destination -Recurse
+      - name: Build the wheel
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:MAC_PLATFORM) { $env:_PYTHON_HOST_PLATFORM = $env:MAC_PLATFORM }
+          python -m pip wheel --no-deps --wheel-dir wheelhouse .
+      - name: Apply the verified manylinux compatibility tag
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          python -m pip install auditwheel patchelf
+          auditwheel repair --plat "manylinux_2_39_$(uname -m)" --wheel-dir repaired wheelhouse/*.whl
+          mv repaired/*.whl wheelhouse/
+          rm wheelhouse/*-linux_*.whl
+      - name: Install and test the bundled library
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $wheels = @(Get-ChildItem wheelhouse/*.whl)
+          if ($wheels.Count -ne 1) { throw 'Expected exactly one wheel' }
+          $wheel = $wheels[0]
+          $version = $wheel.Name.Split('-')[1]
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Release tag must match Python package version v$version"
+          }
+          Remove-Item Env:VELOXPDF_LIBRARY -ErrorAction SilentlyContinue
+          python -m pip install $wheel.FullName pypdf
+          python -m unittest discover -s bindings/python/tests -v
+          "### Python wheel`n`n$($wheel.Name)" | Add-Content $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: veloxpdf-python-${{ matrix.target }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+          overwrite: true
+
+  pypi:
+    name: Publish Python wheels to PyPI
+    if: github.event_name == 'push' && github.ref_type == 'tag' && vars.PUBLISH_PYPI == 'true'
+    needs: python
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: veloxpdf-python-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          skip-existing: true
 
   crates-io:
     name: Publish Rust crates to crates.io

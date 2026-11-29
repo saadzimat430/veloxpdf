@@ -4,6 +4,9 @@
 /tmp/
 **/target/
 /bindings/java/veloxpdf/native-resources/
+/bindings/python/src/veloxpdf/_lib/
+/bindings/python/src/*.egg-info/
+/build/
 /fuzz/artifacts/
 /fuzz/corpus/
 /fuzz/coverage/
