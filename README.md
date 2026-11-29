@@ -2,8 +2,13 @@
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.saadzimat430/veloxpdf)](https://central.sonatype.com/artifact/io.github.saadzimat430/veloxpdf)
 
-VeloxPDF renders HTML and CSS into paginated PDFs in native Rust. It targets
-backend documents such as invoices, contracts and reports. It processes
+**Built in Rust. From 5,000 HTML table rows to a 117-page PDF in one second.**
+
+That was the median render time across 12 runs with a warmed-up engine.
+The same ledger peaked at 161 MiB of memory in a fresh CLI process.
+[Benchmark results and methodology](benchmarks/LARGE_DOCUMENTS.md)
+
+VeloxPDF renders HTML and CSS into paginated invoices, contracts and reports. It processes
 print styles, preserves vector geometry and embeds selectable text.
 
 The headless layout pipeline combines html5ever, Stylo, Taffy and Parley

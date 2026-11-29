@@ -51,5 +51,9 @@ headless HTML5 and CSS layout and emits paginated vector PDF. See
   findings and two maintenance warnings, for rustybuzz and ttf-parser.
 - Criterion and an invoice concurrency profile were measured locally.
   See [benchmark results](benchmarks/RESULTS.md).
+- The [large-document benchmark](benchmarks/LARGE_DOCUMENTS.md) verified a
+  5,000-row ledger, a 682-page prose report and 1,024 explicit pages. It
+  also reproduced text loss with an aliased local font and image strips
+  across forced page breaks.
 - All seven fuzz targets passed Cargo check. Sanitizer-backed fuzz campaigns and the
   Linux/macOS release jobs were not run locally.

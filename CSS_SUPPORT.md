@@ -27,3 +27,9 @@ Arabic text shapes and renders right to left. Exact Arabic phrase
 extraction and copying can be incorrect when an extractor ignores
 replacement text or reorders glyph runs. The visual checker keeps both
 Arabic extraction failures visible.
+
+The [large-document checks](benchmarks/LARGE_DOCUMENTS.md) found two further
+limits. A local Noto Sans font declared under a different CSS family name
+can lose text when that alias is the only requested family. Forced breaks
+between image sections can leave a thin strip of the preceding image at the
+top of the next page.

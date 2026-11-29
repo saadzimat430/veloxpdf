@@ -34,4 +34,5 @@ the first render together took 1,228.06 ms. The observed peak working set was 24
 | 1 | 13.01 ms | 13.14 ms | 15.25 ms | 16.15 ms | 76.78 |
 | 4 | 14.45 ms | 14.18 ms | 17.44 ms | 18.23 ms | 270.08 |
 
-Per-stage timings and equivalent competitor runs remain unmeasured.
+See the [large-document results](LARGE_DOCUMENTS.md) for CLI peak memory,
+warm API latency, a headless Chrome comparison and correctness findings.
