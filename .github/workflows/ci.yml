@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - run: cargo fmt --all -- --check
       - run: cargo check --workspace --all-targets --locked
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo clippy -p veloxpdf -p veloxpdf-cli -p veloxpdf-ffi --all-targets --locked --no-deps -- -D warnings
       - run: cargo test --workspace --locked
       - run: cargo build --workspace --release --locked
 

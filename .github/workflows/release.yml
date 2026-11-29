@@ -137,7 +137,7 @@ jobs:
           $metadata = cargo metadata --locked --format-version 1 --filter-platform "$env:TARGET" | ConvertFrom-Json
           $inventory = foreach ($dependency in $metadata.packages) {
             $isRegistry = $dependency.source -like 'registry+*'
-            if (-not $isRegistry -and $dependency.name -notin @('blitz-dom', 'blitz-html', 'blitz-paint')) { continue }
+            if (-not $isRegistry -and $dependency.name -notin @('veloxpdf-blitz-dom', 'veloxpdf-blitz-html', 'veloxpdf-blitz-paint')) { continue }
             $root = Split-Path $dependency.manifest_path
             $crate = "$($dependency.name)-$($dependency.version)"
             $files = @(Get-ChildItem -LiteralPath $root -File | Where-Object {
@@ -152,7 +152,7 @@ jobs:
                 Copy-Item -Destination $destination
             }
             $source = if ($isRegistry) { "https://static.crates.io/crates/$($dependency.name)/$crate.crate" }
-                      else { "patches/$($dependency.name) in the VeloxPDF source archive" }
+                      else { "patches/$(Split-Path -Leaf $root) in the VeloxPDF source archive" }
             "$crate | $($dependency.license) | $source"
           }
           $inventory | Sort-Object | Set-Content (Join-Path $notices 'sources.txt')
@@ -170,6 +170,99 @@ jobs:
             dist/veloxpdf-${{ matrix.target }}.tar.gz.sha256
           if-no-files-found: error
           overwrite: true
+
+  crates-io:
+    name: Publish Rust crates to crates.io
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: native
+    runs-on: ubuntu-24.04
+    environment: crates-io
+    concurrency:
+      group: crates-io-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check the release tag and find unpublished crates
+        id: release
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
+
+          crates = ("veloxpdf-blitz-dom", "veloxpdf-blitz-html", "veloxpdf-blitz-paint", "veloxpdf")
+          metadata = json.loads(subprocess.check_output(
+              ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"],
+              text=True,
+          ))
+          versions = {package["name"]: package["version"] for package in metadata["packages"]}
+          version = versions["veloxpdf"]
+          tag = os.environ["GITHUB_REF_NAME"]
+          if tag != f"v{version}":
+              raise SystemExit(f"Tag {tag} must match the VeloxPDF version v{version}.")
+          for crate in crates:
+              if versions[crate] != version:
+                  raise SystemExit(f"{crate} must use release version {version}.")
+
+          pending = []
+          for crate in crates:
+              try:
+                  with urlopen(f"https://index.crates.io/ve/lo/{crate}", timeout=30) as index:
+                      published = next(
+                          (release for release in map(json.loads, index) if release["vers"] == version),
+                          None,
+                      )
+              except HTTPError as error:
+                  if error.code != 404:
+                      raise
+                  published = None
+              if published is None:
+                  pending.append(crate)
+              elif published["yanked"]:
+                  raise SystemExit(f"{crate} {version} is yanked. Prepare a new release version.")
+              else:
+                  print(f"{crate} {version} is already published.")
+
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              print(f"packages={' '.join(pending)}", file=output)
+              print(f"version={version}", file=output)
+          PY
+      - name: Build the crates from their packaged manifests
+        if: steps.release.outputs.packages != ''
+        env:
+          PACKAGES: ${{ steps.release.outputs.packages }}
+        run: |
+          read -r -a packages <<< "$PACKAGES"
+          args=()
+          for package in "${packages[@]}"; do
+            args+=(-p "$package")
+          done
+          cargo package --registry crates-io --locked "${args[@]}"
+      - name: Request a temporary crates.io token
+        if: steps.release.outputs.packages != ''
+        id: crates-auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      - name: Publish crates in dependency order
+        if: steps.release.outputs.packages != ''
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-auth.outputs.token }}
+          PACKAGES: ${{ steps.release.outputs.packages }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          read -r -a packages <<< "$PACKAGES"
+          for package in "${packages[@]}"; do
+            cargo publish --registry crates-io --locked --no-verify -p "$package"
+            printf 'Published [`%s %s`](https://crates.io/crates/%s/%s).\n' \
+              "$package" "$VERSION" "$package" "$VERSION" >> "$GITHUB_STEP_SUMMARY"
+          done
 
   java:
     name: Java 25 release

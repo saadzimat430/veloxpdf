@@ -20,6 +20,59 @@ cargo build --workspace --release --locked
 
 Run the C client smoke test to verify shared-library linkage on the current platform. [C ABI smoke test](../crates/veloxpdf-ffi/README.md)
 
+## crates.io
+
+The Rust library is published as `veloxpdf`. Its three downstream Blitz
+packages are direct dependencies so Cargo can resolve the patched rendering
+code in downstream projects. The release workflow publishes the DOM first,
+then HTML and paint, then the library. The native release artifacts contain the
+CLI and C ABI.
+
+### Trusted Publishing setup
+
+Create a GitHub Actions environment named `crates-io` in
+`saadzimat430/veloxpdf`. In the **Settings → Trusted Publishing** section for
+each crate, add a GitHub publisher with these values. [Trusted Publishing guide](https://crates.io/docs/trusted-publishing)
+
+| Field | Value |
+| --- | --- |
+| Repository owner | `saadzimat430` |
+| Repository name | `veloxpdf` |
+| Workflow filename | `release.yml` |
+| Environment | `crates-io` |
+
+[veloxpdf settings](https://crates.io/crates/veloxpdf/settings) ·
+[DOM settings](https://crates.io/crates/veloxpdf-blitz-dom/settings) ·
+[HTML settings](https://crates.io/crates/veloxpdf-blitz-html/settings) ·
+[Paint settings](https://crates.io/crates/veloxpdf-blitz-paint/settings)
+
+GitHub Actions exchanges its OpenID Connect identity for a temporary crates.io
+token at publish time.
+
+### Releasing a new Rust version
+
+Update the workspace version and the internal dependency versions in the root
+`Cargo.toml`, then regenerate `Cargo.lock`. From the clean release checkout,
+package and build all four crates together to verify the packaged manifests.
+
+```sh
+cargo package --locked -p veloxpdf-blitz-dom -p veloxpdf-blitz-html -p veloxpdf-blitz-paint -p veloxpdf
+```
+
+Push a tag that matches the workspace version, for example `v0.1.1` for
+version `0.1.1`.
+
+```sh
+git tag -a v0.1.1 -m "VeloxPDF 0.1.1"
+git push origin v0.1.1
+```
+
+The publishing job runs after the native build and test matrix passes. It
+checks the tag and builds unpublished packages from their packaged manifests
+before uploading. Rerun a failed job to resume a partial release. It skips
+versions already in the index and reports newly published crates in the
+workflow summary.
+
 ## Maven Central
 
 The Java binding uses `io.github.saadzimat430:veloxpdf`. Sign in to the [Central Publisher Portal](https://central.sonatype.com/) with the repository owner's GitHub account and confirm that `io.github.saadzimat430` is verified in **Namespaces**. [Namespace verification](https://central.sonatype.org/register/namespace/)

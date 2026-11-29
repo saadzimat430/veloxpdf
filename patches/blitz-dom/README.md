@@ -3,6 +3,7 @@
 This is the published `blitz-dom` 0.2.4 source and assets from upstream revision
 `0a77560e59440d3c6b5f14b673b9c722a08a3d4c`. See the bundled MIT and Apache-2.0
 license files and the [upstream repository](https://github.com/DioxusLabs/blitz).
+VeloxPDF enables SVG and system fonts through its dependency features.
 
 The downstream table code keeps the HTML tree intact and resolves table items
 to explicit Taffy grid tracks. It uses one active span end per occupied column.

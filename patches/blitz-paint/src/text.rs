@@ -50,9 +50,15 @@ pub(crate) fn stroke_text<'a>(
                     glyph_start = 0;
                     last_range = Some(range);
                 }
-                scene.draw_text_run(&glyph_run, text, glyph_start, text_color, transform, glyph_xform);
+                scene.draw_text_run(
+                    &glyph_run,
+                    text,
+                    glyph_start,
+                    text_color,
+                    transform,
+                    glyph_xform,
+                );
                 glyph_start += glyph_run.glyphs().count();
-
 
                 let mut draw_decoration_line =
                     |offset: f32, size: f32, brush: &anyrender::Paint| {

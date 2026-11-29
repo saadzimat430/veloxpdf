@@ -107,71 +107,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "blitz-dom"
-version = "0.2.4"
-dependencies = [
- "app_units",
- "atomic_refcell",
- "bitflags 2.13.2",
- "blitz-traits",
- "color",
- "cssparser",
- "cursor-icon",
- "debug_timer",
- "euclid",
- "fastrand",
- "html-escape",
- "image",
- "keyboard-types",
- "linebender_resource_handle",
- "markup5ever",
- "objc2",
- "parley",
- "percent-encoding",
- "rayon",
- "selectors",
- "skrifa 0.37.0",
- "slab",
- "smallvec",
- "stylo",
- "stylo_config",
- "stylo_dom",
- "stylo_taffy",
- "stylo_traits",
- "taffy",
- "url",
- "usvg",
-]
-
-[[package]]
-name = "blitz-html"
-version = "0.2.0"
-dependencies = [
- "blitz-dom",
- "blitz-traits",
- "html5ever",
- "xml5ever",
-]
-
-[[package]]
-name = "blitz-paint"
-version = "0.2.1"
-dependencies = [
- "anyrender",
- "anyrender_svg",
- "blitz-dom",
- "blitz-traits",
- "color",
- "euclid",
- "kurbo 0.12.0",
- "parley",
- "peniko",
- "stylo",
- "taffy",
- "usvg",
-]
-
-[[package]]
 name = "blitz-traits"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2444,9 +2379,6 @@ name = "veloxpdf"
 version = "0.1.0"
 dependencies = [
  "anyrender",
- "blitz-dom",
- "blitz-html",
- "blitz-paint",
  "blitz-traits",
  "cap-std",
  "cssparser",
@@ -2461,6 +2393,74 @@ dependencies = [
  "stylo_traits",
  "thiserror",
  "ttf-parser",
+ "veloxpdf-blitz-dom",
+ "veloxpdf-blitz-html",
+ "veloxpdf-blitz-paint",
+]
+
+[[package]]
+name = "veloxpdf-blitz-dom"
+version = "0.1.0"
+dependencies = [
+ "app_units",
+ "atomic_refcell",
+ "bitflags 2.13.2",
+ "blitz-traits",
+ "color",
+ "cssparser",
+ "cursor-icon",
+ "debug_timer",
+ "euclid",
+ "fastrand",
+ "html-escape",
+ "image",
+ "keyboard-types",
+ "linebender_resource_handle",
+ "markup5ever",
+ "objc2",
+ "parley",
+ "percent-encoding",
+ "rayon",
+ "selectors",
+ "skrifa 0.37.0",
+ "slab",
+ "smallvec",
+ "stylo",
+ "stylo_config",
+ "stylo_dom",
+ "stylo_taffy",
+ "stylo_traits",
+ "taffy",
+ "url",
+ "usvg",
+]
+
+[[package]]
+name = "veloxpdf-blitz-html"
+version = "0.1.0"
+dependencies = [
+ "blitz-traits",
+ "html5ever",
+ "veloxpdf-blitz-dom",
+ "xml5ever",
+]
+
+[[package]]
+name = "veloxpdf-blitz-paint"
+version = "0.1.0"
+dependencies = [
+ "anyrender",
+ "anyrender_svg",
+ "blitz-traits",
+ "color",
+ "euclid",
+ "kurbo 0.12.0",
+ "parley",
+ "peniko",
+ "stylo",
+ "taffy",
+ "usvg",
+ "veloxpdf-blitz-dom",
 ]
 
 [[package]]
