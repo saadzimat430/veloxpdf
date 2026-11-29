@@ -5,12 +5,17 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 description = "Headless native HTML and CSS to vector PDF"
+repository.workspace = true
+documentation = "https://docs.rs/veloxpdf"
+readme = "README.md"
+keywords = ["html", "css", "pdf", "rendering"]
+exclude = ["/benches/"]
 
 [dependencies]
 anyrender = "0.6.2"
-blitz-dom = { version = "0.2.4", default-features = false, features = ["svg", "system_fonts"] }
-blitz-html = { version = "0.2.0", default-features = false }
-blitz-paint = { version = "0.2.1", default-features = false, features = ["svg"] }
+blitz-dom = { workspace = true, features = ["svg", "system_fonts"] }
+blitz-html.workspace = true
+blitz-paint = { workspace = true, features = ["svg"] }
 blitz-traits = "0.2.0"
 cap-std = "4"
 cssparser = "0.35"

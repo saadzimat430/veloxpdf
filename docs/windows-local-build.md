@@ -16,7 +16,7 @@ $env:Path = "$localRust;$env:Path"
 rustc --version
 cargo fmt --all -- --check
 cargo check --workspace --all-targets --offline --locked
-cargo clippy --workspace --all-targets --offline --locked -- -D warnings
+cargo clippy -p veloxpdf -p veloxpdf-cli -p veloxpdf-ffi --all-targets --offline --locked --no-deps -- -D warnings
 cargo test --workspace --offline --locked
 cargo build --workspace --release --offline --locked
 cargo bench -p veloxpdf --bench render --offline --locked

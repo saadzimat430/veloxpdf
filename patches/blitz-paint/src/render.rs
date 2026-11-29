@@ -135,7 +135,12 @@ impl BlitzDomPainter<'_> {
     ///
     /// Approaching rendering this way guarantees we have all the styles we need when rendering text with not having
     /// to traverse back to the parent for its styles, or needing to pass down styles
-    fn render_element(&self, scene: &mut impl crate::DocumentScene, node_id: usize, location: Point) {
+    fn render_element(
+        &self,
+        scene: &mut impl crate::DocumentScene,
+        node_id: usize,
+        location: Point,
+    ) {
         let node = &self.dom.as_ref().tree()[node_id];
 
         // Early return if the element is hidden
@@ -502,7 +507,14 @@ impl ElementCx<'_> {
                 Marker::Char(c) => c.to_string(),
                 Marker::String(s) => s.to_string(),
             };
-            crate::text::stroke_text(self.scale, scene, layout.lines(), &marker_text, self.context.dom, pos);
+            crate::text::stroke_text(
+                self.scale,
+                scene,
+                layout.lines(),
+                &marker_text,
+                self.context.dom,
+                pos,
+            );
         }
     }
 

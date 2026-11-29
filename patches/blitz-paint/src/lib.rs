@@ -39,8 +39,6 @@ pub fn paint_scene(
         devtools,
     };
     generator.paint_scene(scene);
-
-
 }
 
 /// A scene sink that can preserve the source text for positioned glyph runs.

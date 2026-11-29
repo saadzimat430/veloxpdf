@@ -1,5 +1,6 @@
 # VeloxPDF
 
+[![crates.io](https://img.shields.io/crates/v/veloxpdf)](https://crates.io/crates/veloxpdf)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.saadzimat430/veloxpdf)](https://central.sonatype.com/artifact/io.github.saadzimat430/veloxpdf)
 
 **Built in Rust. From 5,000 HTML table rows to a 117-page PDF in one second.**
@@ -90,10 +91,8 @@ prints those diagnostics to stderr.
 
 ## Rust API
 
-Add the `crates/veloxpdf` workspace crate as a path dependency. The build
-uses downstream Blitz patches through the root Cargo manifest. An
-application embedding this source from a separate workspace must carry
-over the three root `[patch.crates-io]` entries.
+Install the library with `cargo add veloxpdf`. For a local checkout, use
+`crates/veloxpdf` as a path dependency.
 
 ```rust
 use veloxpdf::{PageSize, PdfEngine, PdfOptions};
@@ -150,7 +149,7 @@ generated PDFs go to [output/pdf](output/pdf/).
 ```sh
 cargo fmt --all -- --check
 cargo check --workspace --all-targets --locked
-cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo clippy -p veloxpdf -p veloxpdf-cli -p veloxpdf-ffi --all-targets --locked --no-deps -- -D warnings
 cargo test --workspace --locked
 cargo bench -p veloxpdf --bench render --locked
 ```

@@ -1,7 +1,13 @@
 [workspace]
 resolver = "3"
-exclude = ["patches/blitz-html", "patches/blitz-dom", "patches/blitz-paint"]
-members = ["crates/veloxpdf", "crates/veloxpdf-cli", "crates/veloxpdf-ffi"]
+members = [
+    "crates/veloxpdf",
+    "crates/veloxpdf-cli",
+    "crates/veloxpdf-ffi",
+    "patches/blitz-dom",
+    "patches/blitz-html",
+    "patches/blitz-paint",
+]
 default-members = ["crates/veloxpdf", "crates/veloxpdf-cli", "crates/veloxpdf-ffi"]
 
 [workspace.package]
@@ -9,11 +15,10 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 license = "Apache-2.0"
+repository = "https://github.com/saadzimat430/veloxpdf"
 
 [workspace.dependencies]
 veloxpdf = { path = "crates/veloxpdf", version = "0.1.0" }
-
-[patch.crates-io]
-blitz-dom = { path = "patches/blitz-dom" }
-blitz-paint = { path = "patches/blitz-paint" }
-blitz-html = { path = "patches/blitz-html" }
+blitz-dom = { package = "veloxpdf-blitz-dom", path = "patches/blitz-dom", version = "=0.1.0", default-features = false }
+blitz-html = { package = "veloxpdf-blitz-html", path = "patches/blitz-html", version = "=0.1.0", default-features = false }
+blitz-paint = { package = "veloxpdf-blitz-paint", path = "patches/blitz-paint", version = "=0.1.0", default-features = false }
