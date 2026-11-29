@@ -1,0 +1,25 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.veloxpdf.bench</groupId><artifactId>comparison</artifactId><version>1.0</version>
+  <properties>
+    <maven.compiler.release>25</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <dependency><groupId>com.microsoft.playwright</groupId><artifactId>playwright</artifactId><version>1.58.0</version></dependency>
+    <dependency><groupId>io.github.openhtmltopdf</groupId><artifactId>openhtmltopdf-pdfbox</artifactId><version>1.2.0</version></dependency>
+    <dependency><groupId>io.github.openhtmltopdf</groupId><artifactId>openhtmltopdf-rtl-support</artifactId><version>1.2.0</version></dependency>
+    <dependency><groupId>com.itextpdf</groupId><artifactId>html2pdf</artifactId><version>6.2.0</version></dependency>
+    <dependency><groupId>org.openjdk.jmh</groupId><artifactId>jmh-core</artifactId><version>1.37</version></dependency>
+  </dependencies>
+  <build><plugins>
+    <plugin><groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.1</version>
+      <executions><execution><id>repository-binding</id><phase>generate-sources</phase><goals><goal>add-source</goal></goals>
+        <configuration><sources><source>../bindings/java/veloxpdf/src/main/java</source></sources></configuration>
+      </execution></executions></plugin>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version>
+      <configuration><annotationProcessorPaths><path><groupId>org.openjdk.jmh</groupId><artifactId>jmh-generator-annprocess</artifactId><version>1.37</version></path></annotationProcessorPaths></configuration></plugin>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-dependency-plugin</artifactId><version>3.8.1</version>
+      <executions><execution><id>classpath</id><phase>compile</phase><goals><goal>build-classpath</goal></goals><configuration><outputFile>${project.build.directory}/classpath.txt</outputFile></configuration></execution></executions></plugin>
+  </plugins></build>
+</project>

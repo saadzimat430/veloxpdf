@@ -1,0 +1,29 @@
+fixture,engine,pages,issues,fonts,raster_mae
+invoice,velox,1,[],['IBMPlexMono-Regular'],0.00517
+invoice,chromium,1,[],['IBMPlexMono-Regular'],0.0
+invoice,openhtml,1,[],['IBMPlexMono-Regular'],0.00589
+invoice,itext,1,[],['IBMPlexMono-Regular'],0.00559
+complex,velox,1,[],['IBMPlexMono-Regular'],0.0269
+complex,chromium,1,[],['IBMPlexMono-Regular'],0.0
+complex,openhtml,1,[],['IBMPlexMono-Regular'],0.02833
+complex,itext,1,[],['IBMPlexMono-Regular'],0.02677
+report10,velox,10,[],['IBMPlexMono-Regular'],0.01118
+report10,chromium,10,[],['IBMPlexMono-Regular'],0.0
+report10,openhtml,10,[],['IBMPlexMono-Regular'],0.00981
+report10,itext,10,[],['IBMPlexMono-Regular'],0.00917
+document100,velox,100,[],['IBMPlexMono-Regular'],0.01125
+document100,chromium,100,[],['IBMPlexMono-Regular'],0.0
+document100,openhtml,100,[],['IBMPlexMono-Regular'],0.00963
+document100,itext,100,[],['IBMPlexMono-Regular'],0.00901
+catalog,velox,11,"['Latin face', 'image count', 'page text', 'pagination 11/3', 'timed validation']",['IBMPlexMono-Regular'],0.01824
+catalog,chromium,3,[],['IBMPlexMono-Regular'],0.0
+catalog,openhtml,3,[],['IBMPlexMono-Regular'],0.00877
+catalog,itext,3,[],['IBMPlexMono-Regular'],0.00889
+layout,velox,1,[],['IBMPlexMono-Regular'],0.00744
+layout,chromium,1,[],['IBMPlexMono-Regular'],0.0
+layout,openhtml,1,"['flex columns', 'grid columns']",['IBMPlexMono-Regular'],0.02485
+layout,itext,1,['flex columns'],['IBMPlexMono-Regular'],0.00969
+languages,velox,1,[],"['IBMPlexMono-Regular', 'NotoSansArabic-Regular', 'SegoeUI']",0.00245
+languages,chromium,1,"['Arabic face', 'timed validation']","['', 'IBMPlexMono-Regular', 'TimesNewRomanPSMT']",0.0
+languages,openhtml,1,"['page text', 'timed validation']","['IBMPlexMono-Regular', 'NotoSansArabic-Regular']",0.00265
+languages,itext,1,['timed validation'],"['IBMPlexMono-Regular', 'NotoSans-Regular', 'NotoSansArabic-Regular']",0.00264

@@ -15,6 +15,52 @@ The headless layout pipeline combines html5ever, Stylo, Taffy and Parley
 with a paginated display list and Krilla. See the
 [architecture diagram and design notes](ARCHITECTURE.md).
 
+## Java renderer comparison
+
+On the measured Windows Java 25 host, VeloxPDF rendered the one-page invoice
+in **7.41 ms median**, with **133 validated PDFs/s** and **130 MiB peak
+sampled working set** at one worker. At 16 workers it reached **808 PDFs/s**.
+All four engines passed the invoice rendering checks.
+
+![Measured single-worker invoice latency, throughput, and process-tree memory](website/dist/benchmarks/invoice.svg)
+
+| Compared with | Median invoice speedup | Peak working set reduction | Throughput gain |
+| --- | ---: | ---: | ---: |
+| Playwright Java | 3.58× | 70.3% | 274.9% |
+| OpenHTMLtoPDF | 2.98× | 15.7% | 208.9% |
+| iText pdfHTML | 9.93× | 46.0% | 911.5% |
+
+OpenHTMLtoPDF led the 100-page workload with a 121.86 ms median compared
+with 146.45 ms for VeloxPDF. VeloxPDF used 46.5% less peak working set in
+that case. The image-heavy catalog exposed a VeloxPDF pagination failure
+and was excluded from speedup claims.
+
+[Full results and rendering checks](benchmarks/results/REPORT.md) · [Reproduction commands](benchmarks/README.md) · [Raw measurements](benchmarks/results/raw.jsonl)
+
+### Feature comparison
+
+✅ Available or passed the named fixture · ❌ Unavailable or failed the named fixture · ⌛ Current gap with room for future improvement
+
+| Feature | VeloxPDF | Playwright Java | OpenHTMLtoPDF | iText pdfHTML |
+| --- | :---: | :---: | :---: | :---: |
+| Renders without a browser process | ✅ | ❌ | ✅ | ✅ |
+| Runs page JavaScript before printing | ❌ | ✅ | ❌ | ❌ |
+| Tagged PDF output | ❌ | ✅ | ✅ | ✅ |
+| Grid columns in the dashboard fixture | ✅ | ✅ | ❌ | ✅ |
+| Flexbox spacing in the dashboard fixture | ✅ | ✅ | ❌ | ❌ |
+| Selectable multilingual text passes extraction checks | ✅ | ❌ | ❌ | ❌ |
+| Image-heavy catalog matches expected pagination | ⌛ | ✅ | ✅ | ✅ |
+
+Fixture marks apply to the benchmarked versions and inputs. The multilingual
+row checks text extraction, which can fail even when the text looks right.
+Tagged PDF output alone does not establish PDF/UA conformance.
+[Rendering checks](benchmarks/results/REPORT.md#rendering-compatibility) ·
+[VeloxPDF CSS coverage](CSS_SUPPORT.md) ·
+[Playwright Java](https://playwright.dev/java/docs/api/class-page#page-pdf) ·
+[OpenHTMLtoPDF](https://github.com/openhtmltopdf/openhtmltopdf) ·
+[iText pdfHTML 6.2.0](https://kb.itextpdf.com/itext/release-pdfhtml-6-2-0) ·
+[iText JavaScript behavior](https://kb.itextpdf.com/itext/evaluating-js-with-pdfhtml)
+
 ## Build and run
 
 From the repository root, install the toolchain pinned in

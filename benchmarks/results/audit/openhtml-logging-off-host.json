@@ -1,0 +1,56 @@
+{
+  "os": "Windows-11-10.0.22631-SP0",
+  "cpu": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+  "logical": 16,
+  "physical": 8,
+  "ram_gib": 15.372379302978516,
+  "java": "openjdk version \"25.0.2\" 2026-01-20 LTS\nOpenJDK Runtime Environment Microsoft-13053607 (build 25.0.2+10-LTS)\nOpenJDK 64-Bit Server VM Microsoft-13053607 (build 25.0.2+10-LTS, mixed mode, sharing)",
+  "revision": "6061dbf27befb61d74a71d456636cc8d965e391f",
+  "native_sha256": "fddbcbe153a18152c87a1465a32f6c1965d4efb26e7314ff559f749af0459675",
+  "fixtures": {
+    "invoice": {
+      "pages": 1,
+      "sha256": "1004e645184b4ea149a31669349064fc89712e999ee1464f51afec8d15bafd79"
+    },
+    "complex": {
+      "pages": 1,
+      "sha256": "e3abd7e80d14f02e20486a05b395d7cd68c6f5bdb7d9d3bc4c1ff0f050e73498"
+    },
+    "report10": {
+      "pages": 10,
+      "sha256": "0d4f557f51f02d934f6e06bf4dce10a240bf80d3421215d2617da8268de62e40"
+    },
+    "document100": {
+      "pages": 100,
+      "sha256": "ca0e1ecfd3d3aff47a710f5dce2b61292484c548c2519ab4fa829d1ff5fa38bb"
+    },
+    "catalog": {
+      "pages": 3,
+      "sha256": "45d069cd04cb29fe89dbe50c0385a4bf3dbb04d0de12a8786db0a04efdf7852d"
+    },
+    "layout": {
+      "pages": 1,
+      "sha256": "5b3f8a780d7e0218ed2b0698103186c84a59b574ffb9de0cbef4aa91a56977a0"
+    },
+    "languages": {
+      "pages": 1,
+      "sha256": "7022efb4a4a219fea10ed21d5c807e0367afc07baa063d372685d0191d274dfb"
+    }
+  },
+  "config": {
+    "out": "openhtml-quiet",
+    "engines": [
+      "openhtml"
+    ],
+    "workers": [
+      1,
+      4,
+      8,
+      16
+    ],
+    "forks": 3,
+    "warmup": 8,
+    "samples": 24,
+    "sustain": 60
+  }
+}
