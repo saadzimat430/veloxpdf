@@ -53,6 +53,23 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Ensure Pages project exists
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'veloxpdf' }}
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          result="$RUNNER_TEMP/pages-project.json"
+          status=$(curl --silent --show-error -o "$result" -w '%{http_code}' -H "$auth" "$api/$PROJECT")
+          if [[ "$status" == 404 ]]; then
+            payload=$(jq -n --arg name "$PROJECT" '{name:$name,production_branch:"main"}')
+            curl --silent --show-error --fail-with-body -o "$result" -H "$auth" -H 'Content-Type: application/json' --data "$payload" "$api"
+          fi
+          jq -e '.success and (.result.production_branch == "main")' "$result" >/dev/null
+          jq -r '.result.subdomain | "Production site: https://" + .' "$result"
       - name: Deploy static site
         uses: cloudflare/wrangler-action@v4
         with:
