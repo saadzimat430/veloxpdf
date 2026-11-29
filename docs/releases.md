@@ -2,6 +2,12 @@
 
 **Release artifacts** runs on Rust, Java, Python, and release workflow updates pushed to `main`, on `v` version tags, and on manual dispatch. The workflow compiles and tests on native runners for Linux x86-64 and ARM64, Windows x86-64, and macOS x86-64 and ARM64. Consult the runs for validation on each platform.
 
+Download `rustsec-report` from the same run as the native archives. Check
+`source-commit.txt` and verify `Cargo.lock.sha256` against the lockfile inside
+the native archive. The Java job also provides `java-osv-report` with the
+Maven dependency scan, CycloneDX software bill of materials, and JAR
+checksums. [Security policy](../SECURITY.md)
+
 Each native workflow artifact contains a tar archive with `veloxpdf`, the shared library, C header, and dependency notices. The MSVC package also contains the C import library. A `.sha256` file accompanies each archive. Extract the outer workflow download first, then verify the inner archive SHA-256 before extracting it.
 
 ~~~sh

@@ -6,3 +6,74 @@
 .benchmark-copy a{display:block;width:fit-content;margin-top:12px;font-size:.94rem}
 .benchmark-graphic{display:block;width:100%;border:1px solid var(--line);border-radius:10px}
 @media(max-width:760px){.benchmarks{grid-template-columns:1fr}.benchmark-copy h2 br{display:none}}
+footer{flex-wrap:wrap}
+
+.security {
+  display:grid;
+  grid-template-columns:minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items:start;
+  gap:clamp(28px, 6vw, 88px);
+  padding:clamp(48px, 7vw, 96px) 0;
+  border-bottom:1px solid var(--line);
+}
+.security-intro p {
+  max-width:38ch;
+  margin:18px 0 22px;
+  color:#cbcec0;
+}
+.security-links, .audit-meta, .audit-footer {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 20px;
+}
+.security-links a { color:var(--orange); }
+.audit-panel {
+  border:1px solid #515349;
+  border-radius:5px;
+  background:#20221d;
+}
+.audit-meta, .audit-footer {
+  justify-content:space-between;
+  padding:12px clamp(16px, 3vw, 28px);
+  color:#d0d3c4;
+  font:.82rem/1.5 var(--mono);
+}
+.audit-meta {
+  border-bottom:1px solid var(--line);
+  background:#272a23;
+  border-radius:4px 4px 0 0;
+}
+.audit-body { padding:18px clamp(16px, 3vw, 28px) 22px; }
+.audit-body h3 {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  font-size:clamp(1.18rem, 2.2vw, 1.7rem);
+  line-height:1.15;
+  font-weight:600;
+}
+.audit-body h3 strong {
+  color:#d5e5b9;
+  font:clamp(3.6rem, 7vw, 6.25rem)/.95 var(--mono);
+}
+.audit-coverage { margin:20px 0 12px; }
+.audit-coverage div {
+  display:grid;
+  grid-template-columns:4rem minmax(0, 1fr);
+  gap:16px;
+  padding:8px 0;
+  border-top:1px solid var(--line);
+}
+.audit-coverage dt { font:.9rem/1.6 var(--mono); }
+.audit-coverage dd { margin:0; color:#e0e1d7; }
+.audit-note { color:#d0d3c4; font-size:.88rem; }
+.audit-note code { font-size:.85rem; }
+.audit-footer { border-top:1px solid var(--line); }
+
+@media(max-width:760px) {
+  .security { grid-template-columns:1fr; }
+}
+@media(max-width:480px) {
+  header { flex-wrap:wrap; column-gap:14px; row-gap:10px; padding:12px 0; }
+  header nav { flex-wrap:wrap; }
+}

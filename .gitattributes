@@ -1,2 +1,3 @@
+/Cargo.lock text eol=lf
 /benchmarks/results/gallery/*.pdf binary
 /website/dist/benchmarks/gallery/*.pdf binary

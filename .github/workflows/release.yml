@@ -30,8 +30,12 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  rust-audit:
+    uses: ./.github/workflows/security.yml
+
   native:
     name: Native release for ${{ matrix.target }}
+    needs: rust-audit
     strategy:
       fail-fast: false
       matrix:
@@ -467,12 +471,55 @@ jobs:
         env:
           VELOXPDF_TEST_FONT: ${{ github.workspace }}/crates/veloxpdf/assets/NotoSans.ttf
         run: |
-          mvn -B -f bindings/java/pom.xml -Pnative-tests verify
+          mvn -B -f bindings/java/pom.xml -Pnative-tests verify \
+            org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom \
+            -DoutputFormat=json -DincludeProvidedScope=false -Dcyclonedx.skipAttach=true
           mkdir -p dist/java
           cp bindings/java/veloxpdf/target/veloxpdf-*.jar dist/java/
           cp bindings/java/spring-example/target/veloxpdf-spring-example-*.jar dist/java/
           cp LICENSE bindings/java/README.md dist/java/
           (cd dist/java && sha256sum ./*.jar > SHA256SUMS)
+      - name: Install OSV-Scanner for the Java artifacts
+        run: |
+          scanner="$RUNNER_TEMP/osv-scanner"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$scanner" \
+            https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+          printf '%s  %s\n' 'fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8' "$scanner" | sha256sum -c -
+          chmod +x "$scanner"
+      - name: Audit Maven dependencies resolved for the Java release
+        id: java-audit
+        run: |
+          mkdir -p security-java
+          cp dist/java/SHA256SUMS security-java/
+          cp bindings/java/target/bom.json security-java/
+          git rev-parse HEAD > security-java/source-commit.txt
+          date -u +'%Y-%m-%dT%H:%M:%SZ' > security-java/scanned-at.txt
+          "$RUNNER_TEMP/osv-scanner" --version > security-java/scanner-version.txt
+          audit_status=0
+          "$RUNNER_TEMP/osv-scanner" scan source --lockfile security-java/bom.json \
+            --all-packages --all-vulns --format json --output-file security-java/osv.json || audit_status=$?
+          {
+            echo '### OSV audit of Java release dependencies'
+            jq -ser --slurpfile bom security-java/bom.json '
+              if length != 1 then error("Expected one OSV report") else .[0] end |
+              [.results[].packages[] | select(.package.ecosystem == "Maven")] |
+              if any(.[]; (.package.name | startswith("io.github.saadzimat430:") | not))
+                  and (map(.package.purl) | sort) == ([$bom[0].components[].purl] | sort)
+              then
+                   "- Maven package entries scanned: \(length)",
+                   "- Maven package entries with known vulnerabilities: \(map(select((.vulnerabilities // []) | length > 0)) | length)"
+              else error("OSV report does not cover the Maven inventory") end
+            ' security-java/osv.json
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$audit_status"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && (steps.java-audit.outcome == 'success' || steps.java-audit.outcome == 'failure') }}
+        with:
+          name: java-osv-report
+          path: security-java/
+          if-no-files-found: error
+          overwrite: true
       - uses: actions/upload-artifact@v7
         with:
           name: veloxpdf-java-25

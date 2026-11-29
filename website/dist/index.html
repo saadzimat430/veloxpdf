@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#181916"><meta name="description" content="VeloxPDF renders HTML and CSS into paginated PDFs in native Rust. Explore rendered examples, benchmarks and the quickstart."><title>VeloxPDF — Native Rust HTML to PDF</title><link rel="icon" href="assets/velox-mark.svg"><link rel="stylesheet" href="style.css"></head>
-<body><a class="skip" href="#main">Skip to content</a><header class="shell"><a class="brand" href="#main"><img src="assets/velox-mark.svg" alt="">Velox<span>PDF</span></a><nav aria-label="Main"><a href="#benchmarks">Benchmarks</a><a href="#examples">Examples</a><a class="gh" href="https://github.com/saadzimat430/veloxpdf">GitHub</a></nav></header>
+<body><a class="skip" href="#main">Skip to content</a><header class="shell"><a class="brand" href="#main"><img src="assets/velox-mark.svg" alt="">Velox<span>PDF</span></a><nav aria-label="Main"><a href="#benchmarks">Benchmarks</a><a href="#examples">Examples</a><a href="#security">Security</a><a class="gh" href="https://github.com/saadzimat430/veloxpdf">GitHub</a></nav></header>
 <main id="main"><section class="hero shell"><div class="intro"><p class="eyebrow"><i></i> Native Rust engine</p><h1>HTML to PDF.<br><em>At Rust speed.</em></h1><p class="lead">Turn HTML and CSS into crisp, paginated invoices and reports. Selectable text, vector graphics, and no browser to run.</p><div class="actions"><a class="primary" href="#start">Get started</a><a class="secondary" href="#examples">Explore PDFs</a></div></div>
 <figure class="press"><div class="work"><div class="orbit"></div><div class="paper"><img src="assets/invoice.webp" alt="Rendered Northline Studio invoice with an itemized services table"></div></div><figcaption><span class="file-icon" aria-hidden="true"></span> invoice.pdf <span>A4 / VECTOR PDF</span></figcaption></figure></section>
 <section class="benchmarks shell" id="benchmarks" aria-labelledby="benchmark-title">
@@ -14,5 +14,33 @@
   <img class="benchmark-graphic" src="benchmarks/invoice.svg" alt="Median warm latency, validated throughput and peak process-tree RAM for the four renderers. Numerical tables are available in the benchmark report." loading="lazy">
 </section>
 <section class="light" id="examples"><div class="shell"><p class="eyebrow"><i></i> Rendered examples</p><h2>Open the output.</h2><div class="gallery"><a class="card" href="assets/invoice.pdf"><div class="thumb"><img loading="lazy" src="assets/invoice.webp" alt=""></div><div class="caption"><h3>Invoice</h3><span>PDF</span></div><p>Line items, totals and payment details.</p></a><a class="card" href="assets/financial-report.pdf"><div class="thumb"><img loading="lazy" src="assets/financial-report.webp" alt=""></div><div class="caption"><h3>Financial report</h3><span>PDF</span></div><p>A financial statement with grouped table cells.</p></a><a class="card" href="assets/maintenance-register.pdf"><div class="thumb"><img loading="lazy" src="assets/maintenance-register.webp" alt=""></div><div class="caption"><h3>Maintenance register</h3><span>PDF</span></div><p>A multipage table with repeating headers.</p></a></div></div></section>
+<section class="security shell" id="security" aria-labelledby="security-title">
+  <div class="security-intro">
+    <h2 id="security-title">Security</h2>
+    <p>VeloxPDF renders offline by default. Document scripts and event handlers never execute. Limits bound input size, document complexity, image decoding, and page count.</p>
+    <div class="security-links">
+      <a href="https://github.com/saadzimat430/veloxpdf/blob/main/SECURITY.md">Security policy <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/saadzimat430/veloxpdf/blob/main/docs/releases.md">Verify a release <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="audit-panel">
+    <div class="audit-meta">
+      <span>Dependency audit</span>
+      <time datetime="2026-11-29">Nov 29, 2026</time>
+    </div>
+    <div class="audit-body">
+      <h3><strong>0</strong> <span>known dependency vulnerabilities found</span></h3>
+      <dl class="audit-coverage">
+        <div><dt>RustSec</dt><dd>369 locked Rust packages</dd></div>
+        <div><dt>OSV</dt><dd>47 Maven entries for Java and the Spring Boot example</dd></div>
+      </dl>
+      <p class="audit-note">RustSec flagged <code>rustybuzz</code> and <code>ttf-parser</code> as unmaintained.</p>
+    </div>
+    <div class="audit-footer">
+      <a href="https://github.com/saadzimat430/veloxpdf/commit/e42ecfd472a356f0bfd0dfd2b379d936b14ad06f">Scanned commit e42ecfd</a>
+      <a href="https://github.com/saadzimat430/veloxpdf/actions/workflows/security.yml">RustSec audit runs <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
 <section class="start shell" id="start"><div><p class="eyebrow"><i></i> Quickstart</p><h2>Render your<br>first PDF.</h2><p>With the repository cloned and the pinned Rust toolchain installed, run this command from the project root.</p><a href="https://github.com/saadzimat430/veloxpdf#build-and-run">Build instructions</a> · <a href="https://github.com/saadzimat430/veloxpdf/tree/main/bindings/java">Java guide</a></div><div class="terminal"><div class="bar">Terminal</div><pre><code>cargo run --release -p veloxpdf-cli -- examples/invoice.html --base-dir examples -o invoice.pdf</code></pre></div></section></main>
-<footer class="shell"><a class="brand" href="#main"><img src="assets/velox-mark.svg" alt="">Velox<span>PDF</span></a><a href="https://github.com/saadzimat430/veloxpdf/blob/main/LICENSE">Apache 2.0</a><a href="https://github.com/saadzimat430/veloxpdf">GitHub</a></footer></body></html>
+<footer class="shell"><a class="brand" href="#main"><img src="assets/velox-mark.svg" alt="">Velox<span>PDF</span></a><a href="https://github.com/saadzimat430/veloxpdf/blob/main/LICENSE">Apache 2.0</a><a href="#security">Security</a><a href="https://github.com/saadzimat430/veloxpdf">GitHub</a></footer></body></html>

@@ -2,6 +2,7 @@
 
 <a href="https://crates.io/crates/veloxpdf"><img src="https://crates.io/favicon.ico" width="20" height="20" alt=""> <img src="https://img.shields.io/crates/v/veloxpdf" alt="crates.io"></a>
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.saadzimat430/veloxpdf)](https://central.sonatype.com/artifact/io.github.saadzimat430/veloxpdf)
+[![Rust dependency audit](https://github.com/saadzimat430/veloxpdf/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/saadzimat430/veloxpdf/actions/workflows/security.yml)
 
 **Built in Rust. From 5,000 HTML table rows to a 117-page PDF in one second.**
 
@@ -15,6 +16,26 @@ print styles, preserves vector geometry and embeds selectable text.
 The headless layout pipeline combines html5ever, Stylo, Taffy and Parley
 with a paginated display list and Krilla. See the
 [architecture diagram and design notes](ARCHITECTURE.md).
+
+## Security
+
+**Zero known dependency vulnerabilities found** on November 29, 2026, at
+commit `e42ecfd`.
+
+| Scan | Coverage | Findings |
+| --- | --- | ---: |
+| RustSec | 369 packages in the workspace lockfile | 0 vulnerabilities |
+| OSV | 47 Maven component entries for the Java binding and Spring Boot example | 0 vulnerabilities |
+
+RustSec flagged `rustybuzz` and `ttf-parser` as unmaintained. The results
+cover advisories known to the scanners at the time of the scan.
+
+VeloxPDF renders offline by default. It never executes document scripts or
+event handlers, and it limits input size, document complexity, image
+decoding, and page count. See the security policy for resource-loading
+controls and deployment guidance for untrusted documents.
+
+[Security policy and scan details](SECURITY.md) · [RustSec audit runs](https://github.com/saadzimat430/veloxpdf/actions/workflows/security.yml) · [Verify release reports and checksums](docs/releases.md)
 
 ## Java renderer comparison
 

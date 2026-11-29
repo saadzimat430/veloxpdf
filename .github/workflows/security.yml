@@ -1,0 +1,57 @@
+name: Rust dependency audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  rust-audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: cargo install --locked cargo-audit --version 0.23.0
+      - name: Scan the release lockfile against RustSec
+        id: audit
+        run: |
+          mkdir -p security-report
+          sha256sum Cargo.lock > security-report/Cargo.lock.sha256
+          git rev-parse HEAD > security-report/source-commit.txt
+          date -u +'%Y-%m-%dT%H:%M:%SZ' > security-report/scanned-at.txt
+          cargo audit --version > security-report/scanner-version.txt
+
+          audit_status=0
+          cargo audit --file Cargo.lock --json > security-report/rustsec.json || audit_status=$?
+          {
+            echo '### RustSec dependency audit'
+            printf 'Source commit `%s`\n\n' "$(cat security-report/source-commit.txt)"
+            jq -ser '
+              if length != 1 then error("Expected one RustSec report") else .[0] end |
+              if (.database["last-commit"] | type) == "string"
+                  and (.lockfile["dependency-count"] | type) == "number"
+                  and .lockfile["dependency-count"] > 0
+                  and (.vulnerabilities.count | type) == "number"
+              then "- Advisory database commit `\(.database["last-commit"])`",
+                   "- Locked packages scanned: \(.lockfile["dependency-count"])",
+                   "- Known vulnerabilities: \(.vulnerabilities.count)",
+                   (.warnings // {} | to_entries[] | "- \(.key) warnings: \(.value | length)")
+              else error("Incomplete RustSec report") end
+            ' security-report/rustsec.json
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$audit_status"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && (steps.audit.outcome == 'success' || steps.audit.outcome == 'failure') }}
+        with:
+          name: rustsec-report
+          path: security-report/
+          if-no-files-found: error
+          overwrite: true
