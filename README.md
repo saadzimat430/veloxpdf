@@ -18,6 +18,122 @@ The headless layout pipeline combines html5ever, Stylo, Taffy and Parley
 with a paginated display list and Krilla. See the
 [architecture diagram and design notes](ARCHITECTURE.md).
 
+## Use Cases
+
+VeloxPDF is designed for high-performance, server-side
+PDF generation without relying on a headless browser.
+
+Its native Rust engine, print-oriented CSS support,
+offline rendering, and multi-language bindings make it
+particularly suitable for backend services and enterprise
+document-processing workflows.
+
+| Industry | Use Cases |
+| --- | --- |
+| Banking & Finance | Bank statements, transaction histories, portfolio reports, payment receipts |
+| Insurance | Insurance policies, contracts, subscription certificates, premium notices |
+| E-commerce | Invoices, order confirmations, receipts, return labels |
+| ERP & Accounting | Purchase orders, financial statements, billing documents |
+| Supply Chain & Logistics | Delivery notes, packing lists, shipment documents, warehouse inventories |
+| Reporting & Analytics | KPI dashboards, financial reports, audit reports |
+| Human Resources | Payslips, employment contracts, employee certificates |
+| AI & Automation | AI-generated reports, research documents, personalized summaries |
+| SaaS Platforms | Customer reports, subscription invoices, downloadable documents |
+| Healthcare | Administrative reports, appointment summaries, internal documents |
+
+### High-Volume Document Generation
+
+Generate large batches of documents concurrently:
+
+- Monthly bank statements
+- Thousands of customer invoices
+- Insurance renewal documents
+- Employee payslips
+- Personalized customer reports
+
+VeloxPDF is particularly relevant when rendering latency,
+throughput, and memory consumption are important.
+
+### Microservices & Cloud-Native Applications
+
+Embed PDF generation directly into backend services:
+
+- Spring Boot applications
+- Python and FastAPI services
+- Rust backend applications
+- Docker and Kubernetes workloads
+- Event-driven document-processing pipelines
+- Serverless functions, where native runtime compatibility
+  is supported
+
+```mermaid
+flowchart LR
+    A["Business Data"] --> B["HTML/CSS Template"]
+    B --> C["VeloxPDF"]
+    C --> D["PDF Document"]
+    D --> E["Storage"]
+    D --> F["Email"]
+    D --> G["API Download"]
+```
+
+No Chromium installation or separate browser-rendering
+service is required.
+
+### AI Agents & Automated Reporting
+
+Integrate VeloxPDF into AI-powered workflows to turn
+generated HTML into downloadable PDF documents:
+
+- Automated market research
+- Financial analysis reports
+- Business intelligence summaries
+- Personalized educational materials
+- LLM-generated business documents
+
+### Privacy-Sensitive Workloads
+
+VeloxPDF renders offline by default and does not execute
+document JavaScript, making it suitable for controlled
+document-processing environments.
+
+Sensitive documents can be generated within your own
+infrastructure without sending their contents to an
+external PDF conversion service.
+
+### When to Choose VeloxPDF
+
+VeloxPDF is a strong candidate when you need:
+
+- High-throughput PDF generation
+- Low rendering latency
+- Browser-free deployment
+- Native performance
+- Concurrent document processing
+- Large, paginated tables
+- Selectable multilingual text
+- Vector graphics
+- Rust, Java, Python, or C integration
+- Offline document rendering
+- Apache 2.0 licensing
+
+### When to Choose a Browser-Based Renderer
+
+A browser-based renderer may be more appropriate when
+you need:
+
+- JavaScript-dependent web pages
+- Client-side chart rendering
+- Full browser rendering fidelity
+- Unsupported CSS features
+
+For regulated or accessibility-sensitive documents,
+verify the required PDF/A, PDF/UA, digital-signature,
+and archival capabilities before production deployment.
+
+See [CSS support](CSS_SUPPORT.md) and
+[implementation status](IMPLEMENTATION_STATUS.md)
+for current capabilities and known limitations.
+
 ## Security
 
 **Zero known dependency vulnerabilities found** on November 29, 2026, at
