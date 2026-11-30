@@ -6,6 +6,8 @@
 /bindings/java/veloxpdf/native-resources/
 /bindings/python/src/veloxpdf/_lib/
 /bindings/python/src/*.egg-info/
+/bindings/node/veloxpdf.node
+/bindings/node/npm-dist/
 /build/
 /fuzz/artifacts/
 /fuzz/corpus/

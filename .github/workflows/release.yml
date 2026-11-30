@@ -18,6 +18,7 @@ on:
       - 'patches/**/Cargo.toml'
       - 'patches/**/assets/**'
       - 'bindings/java/**'
+      - 'bindings/node/**'
       - 'bindings/python/**'
       - pyproject.toml
       - setup.py
@@ -177,6 +178,98 @@ jobs:
             dist/veloxpdf-${{ matrix.target }}.tar.gz.sha256
           if-no-files-found: error
           overwrite: true
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Pack and test the npm tarballs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $library = switch ($env:RUNNER_OS) {
+            'Windows' { 'veloxpdf_node.dll' }
+            'Linux' { 'libveloxpdf_node.so' }
+            'macOS' { 'libveloxpdf_node.dylib' }
+          }
+          $addon = (Resolve-Path "target/$env:TARGET/release/$library").Path
+          $notices = (Resolve-Path "dist/veloxpdf-$env:TARGET").Path
+          npm --prefix bindings/node run pack:release -- npm-dist $addon $notices
+          $version = (Get-Content bindings/node/package.json -Raw | ConvertFrom-Json).version
+          $wrapper = Get-Item "bindings/node/npm-dist/veloxpdf-$version.tgz"
+          $platform = @(Get-ChildItem bindings/node/npm-dist/*.tgz | Where-Object Name -ne $wrapper.Name)
+          if ($platform.Count -ne 1) { throw 'Expected one platform tarball' }
+          $install = New-Item -ItemType Directory 'npm-smoke'
+          npm install --prefix $install.FullName --offline --no-package-lock --ignore-scripts --no-audit --no-fund $wrapper.FullName $platform[0].FullName
+          $env:VELOXPDF_TEST_INSTALL = $install.FullName
+          npm --prefix bindings/node test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: veloxpdf-npm-${{ matrix.target }}
+          path: bindings/node/npm-dist/veloxpdf-*-[0-9]*.tgz
+          if-no-files-found: error
+          overwrite: true
+      - uses: actions/upload-artifact@v7
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        with:
+          name: veloxpdf-npm-wrapper
+          path: bindings/node/npm-dist/veloxpdf-[0-9]*.tgz
+          if-no-files-found: error
+          overwrite: true
+
+  npm:
+    name: Publish Node.js packages to npm
+    if: github.event_name == 'push' && github.ref_type == 'tag' && vars.PUBLISH_NPM == 'true'
+    needs: native
+    runs-on: ubuntu-24.04
+    environment: npm
+    concurrency:
+      group: npm-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: veloxpdf-npm-*
+          path: npm-dist
+          merge-multiple: true
+      - name: Publish the native packages, then the wrapper
+        env:
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          version="${TAG#v}"
+          packages=(linux-x64-gnu linux-arm64-gnu win32-x64-msvc darwin-x64 darwin-arm64)
+          for target in "${packages[@]}"; do
+            test -f "npm-dist/veloxpdf-$target-$version.tgz"
+          done
+          test -f "npm-dist/veloxpdf-$version.tgz"
+          publish() {
+            local name="$1" file="npm-dist/$1-$version.tgz" actual expected
+            expected="sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+            if actual=$(npm view "$name@$version" dist.integrity --no-update-notifier 2>&1) && [[ -n "$actual" ]]; then
+              if [[ "$actual" != "$expected" ]]; then
+                echo "::error::$name@$version already exists with different content."
+                return 1
+              fi
+              echo "$name@$version already published."
+            elif [[ -z "$actual" ]] || grep -q '^npm error code E404$' <<< "$actual"; then
+              npm publish "$file" --access public
+            else
+              printf '%s\n' "$actual" >&2
+              return 1
+            fi
+          }
+          for target in "${packages[@]}"; do
+            publish "veloxpdf-$target"
+          done
+          publish veloxpdf
 
   python:
     name: Python wheel for ${{ matrix.target }}

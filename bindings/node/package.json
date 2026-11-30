@@ -1,0 +1,28 @@
+{
+  "name": "veloxpdf",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Render HTML and CSS to paginated PDF with VeloxPDF's native Rust engine.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saadzimat430/veloxpdf.git",
+    "directory": "bindings/node"
+  },
+  "engines": { "node": ">=22" },
+  "exports": {
+    ".": {
+      "import": { "types": "./index.d.mts", "default": "./index.mjs" },
+      "require": { "types": "./index.d.cts", "default": "./index.cjs" }
+    }
+  },
+  "main": "./index.cjs",
+  "types": "./index.d.cts",
+  "files": ["index.cjs", "index.mjs", "index.d.cts", "index.d.mts", "platforms.json"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "pack:release": "node scripts/pack.mjs",
+    "test": "node --test test/*.test.cjs"
+  },
+  "publishConfig": { "access": "public" }
+}

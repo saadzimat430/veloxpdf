@@ -4,6 +4,7 @@ members = [
     "crates/veloxpdf",
     "crates/veloxpdf-cli",
     "crates/veloxpdf-ffi",
+    "crates/veloxpdf-node",
     "patches/blitz-dom",
     "patches/blitz-html",
     "patches/blitz-paint",

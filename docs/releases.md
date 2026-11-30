@@ -1,6 +1,6 @@
 # Release artifacts
 
-**Release artifacts** runs on Rust, Java, Python, and release workflow updates pushed to `main`, on `v` version tags, and on manual dispatch. The workflow compiles and tests on native runners for Linux x86-64 and ARM64, Windows x86-64, and macOS x86-64 and ARM64. Consult the runs for validation on each platform.
+**Release artifacts** runs on Rust, Java, Node.js, Python, and release workflow updates pushed to `main`, on `v` version tags, and on manual dispatch. The workflow compiles and tests on native runners for Linux x86-64 and ARM64, Windows x86-64, and macOS x86-64 and ARM64. Consult the runs for validation on each platform.
 
 Download `rustsec-report` from the same run as the native archives. Check
 `source-commit.txt` and verify `Cargo.lock.sha256` against the lockfile inside
@@ -21,6 +21,11 @@ Each `veloxpdf-python-<target>` artifact contains a wheel with the shared
 library and dependency notices from the matching native archive. The Python
 job installs and tests the bundled wheel on the target runner.
 [Python binding guide](../bindings/python/README.md)
+
+Each `veloxpdf-npm-<target>` artifact contains a platform tarball with the
+Node-API addon and dependency notices. `veloxpdf-npm-wrapper` contains the
+JavaScript entry points and TypeScript declarations. The release matrix
+installs and tests the wrapper and matching platform tarball on every target.
 
 For a local native build and test run, use the pinned toolchain and locked dependency versions.
 
@@ -43,6 +48,30 @@ Configure a PyPI Trusted Publisher for the `veloxpdf` project using the
 `pypi` environment. Create that environment in GitHub and set the repository
 Actions variable `PUBLISH_PYPI` to `true` to enable the publishing job.
 [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/using-a-publisher/)
+
+## npm
+
+Set `bindings/node/package.json` to the version of the coordinated release
+tag. The pack step sets the exact version for all five platform packages
+and pins each optional dependency to that version.
+
+For the first release, download the six npm tarballs from a successful
+`Release artifacts` run on `main` for the release commit. The npm package
+can start at `0.1.0` using these artifacts. Sign in to npm and publish
+the five platform tarballs first, followed by `veloxpdf-<version>.tgz`.
+Use `npm publish ./<tarball>.tgz --access public` for each one.
+
+Once the packages exist, set up a GitHub Actions trusted publisher for
+`veloxpdf` and every platform package from its npm settings. Use owner
+`saadzimat430`, repository `veloxpdf`, workflow `release.yml`, and
+environment `npm`, with permission to run `npm publish`.
+[npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+
+Create the GitHub Actions environment `npm` and set `PUBLISH_NPM=true` to
+enable publishing on matching release tags. The job publishes the platform
+packages first and skips any previously uploaded tarball with matching
+integrity. If an upload fails partway through, rerun the publishing job
+with the same artifacts.
 
 ## crates.io
 

@@ -112,7 +112,7 @@ VeloxPDF is a strong candidate when you need:
 - Large, paginated tables
 - Selectable multilingual text
 - Vector graphics
-- Rust, Java, Python, or C integration
+- Rust, Java, Python, Node.js, or C integration
 - Offline document rendering
 - Apache 2.0 licensing
 
@@ -298,6 +298,22 @@ Path("hello.pdf").write_bytes(render_html("<h1>Hello, PDF</h1>"))
 The [Python guide](bindings/python/README.md) covers installation, reusable
 engines, page options, font registration, and local development.
 
+## Node.js
+
+The `veloxpdf` npm package supports Node.js 22+ with ES modules, CommonJS, and
+TypeScript declarations. The asynchronous API renders on a worker thread and
+returns a PDF buffer.
+
+```js
+import { writeFile } from 'node:fs/promises';
+import { renderHtml } from 'veloxpdf';
+
+await writeFile('hello.pdf', await renderHtml('<h1>Hello, PDF</h1>'));
+```
+
+See the [Node.js guide](bindings/node/README.md) for installation, page
+options, supported platforms, and source builds.
+
 ## Compatibility and validation
 
 See [CSS support](CSS_SUPPORT.md), [security](SECURITY.md), and
@@ -308,7 +324,7 @@ generated PDFs go to [output/pdf](output/pdf/).
 ```sh
 cargo fmt --all -- --check
 cargo check --workspace --all-targets --locked
-cargo clippy -p veloxpdf -p veloxpdf-cli -p veloxpdf-ffi --all-targets --locked --no-deps -- -D warnings
+cargo clippy -p veloxpdf -p veloxpdf-cli -p veloxpdf-ffi -p veloxpdf-node --all-targets --locked --no-deps -- -D warnings
 cargo test --workspace --locked
 cargo bench -p veloxpdf --bench render --locked
 ```

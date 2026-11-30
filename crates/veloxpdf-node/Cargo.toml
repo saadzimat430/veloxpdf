@@ -1,0 +1,21 @@
+[package]
+name = "veloxpdf-node"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[dependencies]
+napi = { version = "3", default-features = false, features = ["napi8"] }
+napi-derive = "3"
+veloxpdf.workspace = true
+
+[build-dependencies]
+napi-build = "2"

@@ -36,8 +36,10 @@ are laid out once and the engine does not rerun track sizing per page.
 A caller shares immutable engine configuration. Every render uses a local
 DOM, font context clone, resource queue and display list. The font context
 clone takes the engine's only shared application-level mutex briefly.
-The public crate forbids unsafe code. Unsafe ABI pointer access is isolated
-in the FFI crate. Upstream libraries contain their own unsafe code.
+The public crate forbids unsafe code. The C FFI crate owns C ABI pointer
+access. The Node.js addon calls the public Rust API and uses NAPI-RS to
+marshal JavaScript values and queue rendering on worker threads. Upstream
+libraries contain their own unsafe code.
 
 See [ADR 0001](docs/adr/0001-headless-layout-and-vector-output.md) for the
 dependency and patch decisions.
