@@ -76,7 +76,7 @@ The binding dispatches calls from virtual threads to platform workers so the nat
 
 ## Spring Boot example
 
-Start the packaged example and request the report. Set `VELOXPDF_LIBRARY` when running a local build without the bundled library. [Spring Boot 4.1.2 release](https://spring.io/blog/2026/10/23/spring-boot-4-1-2-available-now/)
+Start the packaged example and request the report. Set `VELOXPDF_LIBRARY` when running a local build without the bundled library. [Spring Boot 4.1.4 release](https://spring.io/blog/2026/12/17/spring-boot-4-1-4-available-now/)
 
 ```sh
 "$JAVA_HOME/bin/java" --enable-native-access=ALL-UNNAMED \
